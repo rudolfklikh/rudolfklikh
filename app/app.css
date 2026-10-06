@@ -1,0 +1,744 @@
+@import "tailwindcss";
+
+/* Theme is driven by data-theme on <html>, set before paint by the inline script in root.tsx. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  /* A clear morning above the tree line */
+  --bg: #f3f6f8;
+  --surface: #ffffff;
+  --text: #0f1e2a;
+  --muted: #536676;
+  --border: #d6e0e7;
+  --primary: #d2481c;
+  --glow: #ff6a3d;
+  --ice: #1f7fb5;
+  --pine: #1f5d4a;
+
+  /* Scene */
+  --sky-top: #3f93d2;
+  --sky-bottom: #e8f2f8;
+  /* The 3D terrain fades into this colour; keep it in step with HAZE_DAY / HAZE_NIGHT in ascent/scene.ts. */
+  --haze: #cfe2ee;
+  --sun: #fff3d6;
+  --rim: rgb(255 236 200 / 0.75);
+  --fig-a: #ffffff;
+  --fig-b: #c3ccd5;
+  --sun-halo: rgb(255 214 150 / 0.55);
+  --ridge-1: #b4cbdb;
+  --ridge-2: #86a5bd;
+  --ridge-3: #557994;
+  --ridge-4: #2c4d66;
+  --snow: #ffffff;
+  --cloud: #ffffff;
+  --star: 0;
+  --sky-turn: 0deg;
+  --summit: #24435b;
+  --summit-lit: #3a6382;
+  --summit-shade: #182f42;
+  --fig-top: #15181d;
+  --fig-top-arm: #23272e;
+  --fig-top-shade: #0d0f13;
+
+  --shadow: 0 1px 2px rgb(15 30 42 / 0.06), 0 18px 40px -18px rgb(15 30 42 / 0.28);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  /* The same ridge after dark, headlamps on */
+  --bg: #08111b;
+  --surface: #0f1c2a;
+  --text: #e9f1f7;
+  --muted: #93a7b8;
+  --border: #1f3246;
+  --primary: #ff8a5c;
+  --glow: #ff8a5c;
+  --ice: #7cc9f5;
+  --pine: #6cc0a0;
+
+  --sky-top: #040914;
+  --sky-bottom: #1b3350;
+  --haze: #0d1a2b;
+  --sun: #ff6a3d;
+  --rim: rgb(190 215 255 / 0.6);
+  --fig-a: #c9d3de;
+  --fig-b: #7d8a99;
+  --sun-halo: rgb(160 195 255 / 0.28);
+  --ridge-1: #1d3650;
+  --ridge-2: #162a40;
+  --ridge-3: #101f31;
+  --ridge-4: #0b1724;
+  --snow: #c9d8e6;
+  --cloud: #24384f;
+  --star: 1;
+  --sky-turn: 180deg;
+  --summit: #0c1826;
+  --summit-lit: #15283b;
+  --summit-shade: #070f18;
+  --fig-top: #2a3240;
+  --fig-top-arm: #353f4f;
+  --fig-top-shade: #1d2430;
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 18px 40px -18px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-glow: var(--glow);
+  --color-ice: var(--ice);
+  --color-pine: var(--pine);
+  --shadow-card: var(--shadow);
+}
+
+@theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Every colour token is a registered <color>, so switching the theme fades the whole palette at the root:
+   the sky darkens, the ridges sink into blue and the stars come out, with no per-element transitions. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #f3f6f8; }
+@property --surface { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --text { syntax: "<color>"; inherits: true; initial-value: #0f1e2a; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #536676; }
+@property --border { syntax: "<color>"; inherits: true; initial-value: #d6e0e7; }
+@property --primary { syntax: "<color>"; inherits: true; initial-value: #d2481c; }
+@property --ice { syntax: "<color>"; inherits: true; initial-value: #1f7fb5; }
+@property --sky-top { syntax: "<color>"; inherits: true; initial-value: #3f93d2; }
+@property --sky-bottom { syntax: "<color>"; inherits: true; initial-value: #e8f2f8; }
+@property --haze { syntax: "<color>"; inherits: true; initial-value: #cfe2ee; }
+@property --sun { syntax: "<color>"; inherits: true; initial-value: #fff3d6; }
+@property --ridge-1 { syntax: "<color>"; inherits: true; initial-value: #b4cbdb; }
+@property --ridge-2 { syntax: "<color>"; inherits: true; initial-value: #86a5bd; }
+@property --ridge-3 { syntax: "<color>"; inherits: true; initial-value: #557994; }
+@property --ridge-4 { syntax: "<color>"; inherits: true; initial-value: #2c4d66; }
+@property --snow { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --cloud { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --star { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 1.5rem;
+  transition:
+    --bg 3.2s ease, --surface 3.2s ease, --text 3.2s ease, --muted 3.2s ease, --border 3.2s ease,
+    --primary 3.2s ease, --ice 3.2s ease, --sky-top 3.2s ease, --sky-bottom 3.2s ease, --haze 3.2s ease,
+    --sun 3.2s ease, --ridge-1 3.2s ease, --ridge-2 3.2s ease, --ridge-3 3.2s ease, --ridge-4 3.2s ease,
+    --snow 3.2s ease, --cloud 3.2s ease, --star 3.2s ease;
+}
+
+body {
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--glow);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--glow);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- Type ---------- */
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ice);
+}
+
+/* ---------- Hero sky ---------- */
+
+.hero-sky {
+  container-type: size;
+  /* How far above the bottom of the scene the mountains stand; everything below is mist. */
+  --foot: 13%;
+  background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-bottom) 78%);
+}
+
+/* Stars only exist at night, and they twinkle with plain opacity, which the compositor animates for free. */
+.hero-stars {
+  opacity: 0;
+  transition: opacity 3.2s ease;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 27% 9%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 41% 26%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 56% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 68% 31%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 81% 7%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 93% 22%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 7% 38%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 35% 42%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 62% 45%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 88% 40%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 49% 4%, #fff 50%, transparent 51%);
+  background-size: 620px 520px;
+}
+/* A second field of stars, offset and out of step with the first, so the sky never blinks as one. */
+.hero-stars-b {
+  background-size: 470px 610px;
+  background-position: 130px 70px;
+}
+[data-theme="dark"] .hero-stars {
+  opacity: 1;
+  animation: twinkle 3.4s ease-in-out 3.2s infinite alternate;
+}
+[data-theme="dark"] .hero-stars-b { animation-duration: 2.3s; }
+@keyframes twinkle {
+  from { opacity: 1; }
+  to { opacity: 0.35; }
+}
+
+/* ---------- Day and night ----------
+   Switching the theme is a time-lapse. Sun and moon ride one wheel that turns half a circle (--sky-turn, set in
+   lib/theme.ts): the sun arcs down to the horizon turning orange, the moon arcs up on the other side, every
+   colour token glides (see the @property block) and for a moment in between the sky burns with dusk.
+   The class theme-shift is on <html> only while that plays. */
+
+.sky-wheel {
+  /* The spoke: long enough to lift the sun high, short enough to keep it on a narrow screen. */
+  --spoke: min(92cqh, 64cqw);
+  /* How far round from straight up the sun stands: high in the right of the sky. */
+  --tilt: 38deg;
+  position: absolute;
+  left: 50%;
+  top: calc(100% - var(--foot));
+  width: 0;
+  height: 0;
+  transform: rotate(var(--sky-turn));
+  transition: transform 3.2s cubic-bezier(0.45, 0, 0.25, 1);
+}
+.sun,
+.moon {
+  position: absolute;
+  translate: -50% -50%;
+}
+.sun {
+  left: calc(sin(var(--tilt)) * var(--spoke));
+  top: calc(cos(var(--tilt)) * var(--spoke) * -1);
+  background: var(--sun);
+  box-shadow: 0 0 60px 18px var(--sun-halo), 0 0 180px 90px var(--sun-halo);
+}
+/* The far end of the same spoke, turned so that it is the right way up once the wheel has brought it round. */
+.moon {
+  left: calc(sin(var(--tilt)) * var(--spoke) * -1);
+  top: calc(cos(var(--tilt)) * var(--spoke));
+  rotate: 180deg;
+  background:
+    radial-gradient(circle at 34% 30%, rgb(160 180 205 / 0.55) 0 9%, transparent 10%),
+    radial-gradient(circle at 62% 58%, rgb(160 180 205 / 0.5) 0 13%, transparent 14%),
+    radial-gradient(circle at 36% 70%, rgb(160 180 205 / 0.4) 0 7%, transparent 8%),
+    #eef4ff;
+  box-shadow: 0 0 50px 12px rgb(160 195 255 / 0.3), 0 0 160px 70px rgb(160 195 255 / 0.18);
+}
+
+.dusk {
+  opacity: 0;
+  background: linear-gradient(to bottom, transparent 0%, rgb(255 140 90 / 0.55) 38%, rgb(255 95 109 / 0.8) 62%, rgb(255 190 120 / 0.9) 100%);
+}
+.theme-shift .dusk { animation: dusk 3.2s ease-in-out; }
+@keyframes dusk {
+  0%, 100% { opacity: 0; }
+  42% { opacity: 1; }
+}
+/* A meteor now and then, at night only. */
+.meteor {
+  width: 130px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to left, transparent, #fff);
+  rotate: -28deg;
+  opacity: 0;
+}
+[data-theme="dark"] .meteor { animation: meteor 13s linear 4s infinite; }
+@keyframes meteor {
+  0%, 91% { opacity: 0; transform: none; }
+  93% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-46vw); }
+}
+
+/* ---------- Wildlife ---------- */
+
+/* Birds fly by day and are gone by nightfall. */
+.flock {
+  stroke: var(--text);
+  opacity: calc((1 - var(--star)) * 0.8);
+  animation: fly 46s linear infinite;
+}
+@keyframes fly {
+  from { transform: translate(-30vw, 3vh); }
+  50% { transform: translate(50vw, -3vh); }
+  to { transform: translate(130vw, 2vh); }
+}
+.wing { animation: flap 0.5s ease-in-out infinite alternate; }
+@keyframes flap {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(-0.55); }
+}
+
+.stag-line { stroke: var(--ridge-4); }
+.stag-head {
+  transform-box: fill-box;
+  transform-origin: 10% 96%;
+  animation: graze 13s ease-in-out infinite;
+}
+@keyframes graze {
+  0%, 34%, 100% { transform: rotate(0deg); }
+  10% { transform: rotate(-8deg); }
+  18% { transform: rotate(4deg); }
+  44%, 66% { transform: rotate(58deg); }
+  52%, 60% { transform: rotate(52deg); }
+  78% { transform: rotate(-10deg); }
+}
+.stag-ear {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: ear 5s ease-in-out infinite;
+}
+@keyframes ear {
+  0%, 86%, 100% { transform: none; }
+  90% { transform: rotate(-28deg); }
+  94% { transform: rotate(10deg); }
+}
+
+/* ---------- Hero title ---------- */
+
+/* The title sets behind the near ridges as the page scrolls: it goes straight down, all the way, within the first
+   stretch of scrolling, and the browser ties that to the scroll position itself. Where scroll timelines are not
+   supported it simply stays where it is. */
+@supports (animation-timeline: scroll()) {
+  .hero-title {
+    animation: title-set linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 70vh;
+  }
+}
+/* It dims as it goes, so no stray pieces of letters are left showing in the valleys. */
+@keyframes title-set {
+  60% { opacity: 0.25; }
+  to { transform: translate3d(0, 34cqh, 0); opacity: 0; }
+}
+
+
+/* The name stands between the far and the near ridges and rises from behind them when the page opens. */
+.title-rise { animation: rise 1.6s cubic-bezier(0.16, 0.9, 0.2, 1) both; }
+@keyframes rise {
+  from { transform: translate3d(0, 62%, 0); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: none; }
+}
+
+/* ---------- Hero entrance ----------
+   The page opens like morning mist lifting: a pale veil clears, the ridges settle into place from far to near,
+   and the title rises from behind them. */
+
+@media (max-width: 40rem) {
+  .hero-sky-copy { --foot: 37%; }
+}
+.hero-fog {
+  background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--bg) 55%, transparent) 38%, var(--bg) 72%);
+}
+.ascent-end {
+  background: linear-gradient(to bottom, transparent, var(--bg) 78%);
+}
+.hero-veil {
+  background: linear-gradient(to bottom, transparent, var(--bg) 85%);
+  animation: veil 1.8s ease-out forwards;
+}
+@keyframes veil {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+/* The mountains and the figure are there from the first frame, all together; only the mist clears off them. */
+.title-rise { animation-delay: 0.35s; }
+.hero-copy > .animate-float-in { animation-delay: 0.7s; }
+
+/* ---------- Ridges ---------- */
+
+.ridge-1 { fill: var(--ridge-1); }
+.ridge-2 { fill: var(--ridge-2); }
+.ridge-3 { fill: var(--ridge-3); }
+.ridge-4 { fill: var(--ridge-4); }
+.ridge-snow { fill: var(--snow); }
+
+.hero-cloud {
+  fill: var(--cloud);
+  opacity: 0.85;
+  animation: drift linear infinite;
+}
+@keyframes drift {
+  from { transform: translateX(-30vw); }
+  to { transform: translateX(130vw); }
+}
+
+/* ---------- Topographic paper ---------- */
+
+/* Contour lines behind a section, like the margin of a hiking map. */
+.topo {
+  /* Each line ends at the height and slope it starts with, so the tile repeats without a seam. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='420' viewBox='0 0 600 420' fill='none' stroke='%237f97aa' stroke-width='1'%3E%3Cpath d='M0 40C150 6 150 74 300 40S450 74 600 40'/%3E%3Cpath d='M0 100C150 126 150 74 300 100S450 74 600 100'/%3E%3Cpath d='M0 165C150 135 150 195 300 165S450 195 600 165'/%3E%3Cpath d='M0 235C150 273 150 197 300 235S450 197 600 235'/%3E%3Cpath d='M0 300C150 276 150 324 300 300S450 324 600 300'/%3E%3Cpath d='M0 365C150 395 150 335 300 365S450 335 600 365'/%3E%3Cellipse cx='430' cy='200' rx='58' ry='14'/%3E%3Cellipse cx='430' cy='200' rx='30' ry='6'/%3E%3C/svg%3E");
+  background-size: 600px 420px;
+}
+
+.topo-fade {
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+  opacity: 0.22;
+}
+
+/* ---------- The ascent ---------- */
+
+/* The sky reaches the haze at the horizon of the 3D view: a quarter down while the view is the upper half
+   of the stage, nearly half-way once it fills it. */
+.ascent-sky {
+  background: linear-gradient(to bottom, var(--sky-top) 0%, var(--haze) 23%, var(--haze) 100%);
+}
+@media (min-width: 64rem) {
+  .ascent-sky {
+    background: linear-gradient(to bottom, var(--sky-top) 0%, var(--haze) 46%, var(--haze) 100%);
+  }
+}
+
+.ascent-canvas {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.ascent-canvas:active { cursor: grabbing; }
+
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  will-change: transform;
+}
+
+.pin-body {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: rgb(15 30 42 / 0.82);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  transition: transform 0.4s var(--ease-spring), background-color 0.3s ease, box-shadow 0.3s ease;
+}
+.pin-body::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: 14px;
+  background: #fff;
+  transform: translateX(-50%);
+}
+.pin:hover .pin-body { transform: scale(1.12); }
+.pin[data-active="true"] .pin-body {
+  background: var(--glow);
+  transform: scale(1.18);
+  box-shadow: 0 0 0 6px rgb(255 106 61 / 0.28), 0 0 26px rgb(255 106 61 / 0.7);
+}
+
+/* The section has no upper edge: the page it follows fades into its sky. */
+.ascent-top {
+  background: linear-gradient(to bottom, var(--bg) 0%, color-mix(in srgb, var(--bg) 70%, transparent) 40%, transparent 100%);
+}
+
+/* On wide screens the mountain fills the stage and mist lies along the left, where the story is.
+   Below that the mountain keeps the upper half to itself and the story stands under it, on the haze. */
+.ascent-view {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 50%;
+}
+.ascent-mist {
+  background: linear-gradient(to top, var(--haze) 0%, var(--haze) 48%, transparent 60%);
+}
+@media (min-width: 64rem) {
+  .ascent-view { height: 100%; }
+  .ascent-mist {
+    background: linear-gradient(to right, color-mix(in srgb, var(--haze) 94%, transparent) 0%, color-mix(in srgb, var(--haze) 80%, transparent) 30%, transparent 56%);
+  }
+}
+
+/* A chapter leaves upwards and the next one rises line by line. */
+.camp-card { pointer-events: none; }
+.camp-card[data-active="true"] { pointer-events: auto; }
+.camp-part {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.camp-card[data-active="true"] .camp-part {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.camp-card[data-active="true"] .camp-part:nth-child(1) { transition-delay: 0.16s; }
+.camp-card[data-active="true"] .camp-part:nth-child(2) { transition-delay: 0.21s; }
+.camp-card[data-active="true"] .camp-part:nth-child(3) { transition-delay: 0.27s; }
+.camp-card[data-active="true"] .camp-part:nth-child(4) { transition-delay: 0.31s; }
+.camp-card[data-active="true"] .camp-part:nth-child(5) { transition-delay: 0.36s; }
+.camp-card[data-active="true"] .camp-part:nth-child(n + 6) { transition-delay: 0.42s; }
+
+/* Short windows keep the first points only, then none, so the chapter never runs off the screen. */
+@media (max-height: 860px), (max-width: 63.99rem) {
+  .camp-points li:nth-child(n + 3) { display: none; }
+}
+@media (max-height: 720px) {
+  .camp-points { display: none; }
+}
+
+.camp-step {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--text) 35%, transparent);
+  font-weight: 800;
+  transition: transform 0.3s var(--ease-spring), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.camp-step:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--text); }
+.camp-step:disabled { opacity: 0.3; }
+.camp-step-up { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+
+/* ---------- Gear map ---------- */
+
+/* The contour canvas fades out at the top and bottom instead of ending on an edge. */
+.gear-map canvas {
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* From three columns up, the middle summits stand lower on the map, so the route zigzags. */
+@media (min-width: 64rem) {
+  .peak-slot:nth-child(3n + 2) { transform: translateY(4.5rem); }
+  .peak-slot:nth-child(3n) { transform: translateY(1.25rem); }
+}
+
+.peak {
+  transition: transform 0.5s var(--ease-spring);
+}
+.peak-mark { color: var(--muted); transition: color 0.3s ease, transform 0.5s var(--ease-spring); }
+.peak-title { transition: color 0.3s ease; }
+.peak-chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+.peak-chip-main {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+.peak[data-hot="true"] { transform: scale(1.05); }
+.peak[data-hot="true"] .peak-mark { color: var(--glow); transform: translateY(-3px) scale(1.5); }
+.peak[data-hot="true"] .peak-title { color: var(--primary); }
+.peak[data-hot="true"] .peak-chip { border-color: var(--glow); }
+.peak[data-hot="true"] .peak-chip-main { background: var(--glow); border-color: var(--glow); color: #fff; }
+
+/* ---------- Waymarks ----------
+   One rising line with a course at each waypoint. --drawn (0 to 1) is how much of the line the page has
+   scrolled into view; it is written by components/waymarks.tsx. */
+
+.waymarks-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--drawn, 0));
+}
+.waymarks-rail { transform: scaleY(var(--drawn, 0)); }
+
+.waymark {
+  opacity: 0.35;
+  transition: opacity 0.6s ease;
+}
+.waymark[data-reached="true"] { opacity: 1; }
+.waymark-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 3px solid var(--border);
+  background: var(--bg);
+  transition: border-color 0.4s ease, background-color 0.4s ease, box-shadow 0.4s ease, scale 0.5s var(--ease-spring);
+}
+.waymark[data-reached="true"] .waymark-dot {
+  border-color: var(--glow);
+  background: var(--glow);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--glow) 22%, transparent);
+  scale: 1.15;
+}
+/* On wide screens each waymark stands over its place on the line, and its dot sits on the line itself. */
+@media (min-width: 80rem) {
+  .waymark {
+    left: var(--x);
+    bottom: calc(var(--y) + 2.25rem);
+  }
+  .waymark-dot {
+    bottom: calc(-2.25rem - 8px);
+    translate: -50% 0;
+  }
+}
+
+/* ---------- About ---------- */
+
+/* The expedition pass leans towards the pointer; --rx and --ry are set from its position. */
+.pass {
+  transform: perspective(900px) rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg));
+  transition: transform 0.25s ease-out;
+  transform-style: preserve-3d;
+}
+.pass-glare {
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 0.22), transparent 55%);
+}
+
+/* Each Off the route scene sits straight on the page and fades out at its edges: no frame, no card. */
+.off-scene {
+  mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, #000 62%, transparent 100%);
+}
+.hit-burst { animation: hit-burst 0.35s ease-out forwards; }
+@keyframes hit-burst {
+  from { opacity: 1; scale: 0.4; }
+  to { opacity: 0; scale: 1.5; }
+}
+.mushroom {
+  scale: var(--size);
+  transform-origin: 50% 100%;
+  cursor: pointer;
+  animation: sprout 0.6s var(--ease-spring) both;
+  transition: transform 0.3s var(--ease-spring);
+}
+.mushroom:hover { transform: translateY(-4px) rotate(-6deg); }
+@keyframes sprout {
+  from { transform: scale(0); }
+  to { transform: none; }
+}
+/* Picked: up and away to the basket in the corner. */
+.mushroom-picked {
+  animation: none;
+  transform: translate(60px, -170px) rotate(40deg) scale(0.3);
+  opacity: 0;
+  transition: transform 0.7s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.7s ease-in;
+}
+
+/* ---------- Hero climber ---------- */
+
+/* The posters of the figure: the day one by day, the night one by night, crossfading with the time-lapse. Once the
+   live scene is drawing they step aside. */
+.figure-poster { transition: opacity 3.2s ease; }
+.figure-poster-dark { opacity: 0; }
+[data-theme="dark"] .figure-poster-dark { opacity: 1; }
+[data-theme="dark"] .figure-poster-light { opacity: 0; }
+.figure-poster.figure-poster-gone { opacity: 0; transition: opacity 0.3s ease 0.15s; }
+
+
+.summit { fill: var(--summit); }
+.summit-lit { fill: var(--summit-lit); }
+.summit-shade { fill: var(--summit-shade); }
+.tee-a { stop-color: var(--fig-a); }
+.tee-b { stop-color: var(--fig-b); }
+.rim { stroke: var(--rim); }
+.steam path { animation: steam 3.2s ease-in-out infinite; }
+.steam path:last-child { animation-delay: -1.4s; }
+@keyframes steam {
+  0% { opacity: 0; transform: translateY(6px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+.glass {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  box-shadow: var(--shadow);
+}
+.consent { animation: float-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ---------- Terminal (the ~ easter egg, app/components/terminal.tsx) ---------- */
+
+.terminal {
+  background: rgb(7 14 23 / 0.94);
+  color: #dbe6ee;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid var(--glow);
+  border-radius: 1rem;
+  transform: translateY(calc(-100% - 2rem));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.terminal[data-open] {
+  transform: none;
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.7);
+}
+.terminal input:focus-visible { outline: none; }
+.terminal-line { white-space: pre-wrap; overflow-wrap: anywhere; }
+.terminal-prompt { color: #ff8a5c; font-weight: 700; }
+.terminal-err { color: #ff7a7a; }
+.terminal-ok { color: #7fe0b0; }
+.terminal-dim { color: #7f95a8; }
+.terminal-art { color: #7cc9f5; white-space: pre; }
+
+/* ---------- Motion ---------- */
+
+@keyframes float-in {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.animate-float-in {
+  animation: float-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal[data-reveal="waiting"] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}
+.reveal[data-reveal="shown"] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+.animate-bob { animation: bob 1.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-float-in, .animate-bob, .hero-cloud, .steam path, .title-rise, .hero-title, .flock, .wing, .stag-head, .stag-ear, .hero-stars, .meteor { animation: none; }
+  .hero-veil { display: none; }
+  .camp-part { transform: none; }
+}

@@ -1,0 +1,35 @@
+# Rudolf Klikh, personal site
+
+React Router 8 (framework mode, `ssr: false` + prerender) · Tailwind v4 · three.js.
+Output is plain static files in `build/client`, ready for any static host.
+
+Requires Node 22.22+ (`nvm use` picks it up from `.nvmrc`).
+
+```sh
+npm run dev        # local dev server
+npm run build      # prerender the page into build/client
+npm run preview    # serve the built site locally
+npm run typecheck
+```
+
+## Where things live
+
+- All the text (camps of the roadmap, gear, courses, the About page, links): `app/lib/site.ts`.
+- Theme colours: CSS variables at the top of `app/app.css`. Day and night share every component.
+- The 3D mountain: `app/components/ascent/scene.ts` (terrain, trail, camps, climber, camera) and
+  `app/components/ascent/ascent.tsx` (the sticky section, scroll progress, cards and the altitude rail).
+  three.js is loaded on demand, in its own chunk.
+- The toolbox as a live contour map (2D canvas, marching squares): `app/components/gear-map.tsx`.
+- Rudolf's figure in the hero is sculpted as one piece of clay: the modelling kit is `app/lib/sculpt.ts`, the
+  figure and its pose `app/lib/seated-figure.ts`, the scene `app/components/hero-figure.ts`. The one that walks the
+  mountain is moulded the same way, joint by joint, with a pack and the sunglasses on (`buildWalkingFigure`). `FIGURE_LAB=1 npm run dev` opens `/lab`, a bench
+  that renders the figure large from three sides (`/lab?v=head` for the head, `/lab?v=walk` for the walker, `/lab?v=wave` for the wave); it is never built.
+  After changing the figure, run `npm run posters`: it photographs the hero scene by day and by night into
+  `public/hero-figure-*.webp`, which the hero shows while the live scene loads.
+- Analytics is off until `VITE_GA_ID` is set at build time; the cookie question only shows when it is.
+- The hero sky (sun and moon, wildlife, the title between the ridges): `app/components/hero-scene.tsx`; the courses
+  on a line that draws itself as you scroll: `app/components/waymarks.tsx`; the things to play with on About: `app/components/off-route.tsx`.
+- The terminal (press `~`): `app/components/terminal.tsx`, with its shell and file system in `app/lib/shell.ts`.
+- The flat ridges in the hero and between sections: `app/lib/ridges.ts`.
+
+Set `VITE_SITE_URL` at build time to the real domain; canonical links are built from it.
