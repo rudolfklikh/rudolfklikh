@@ -22,6 +22,7 @@ export default function About() {
       <section className="relative h-[max(100svh,48rem)]">
         <HeroScene
           foot="4%"
+          titleAt="46%"
           title={
             <h1 className="display text-[clamp(2.5rem,8vw,6.5rem)]">
               The climber

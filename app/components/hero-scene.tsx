@@ -117,11 +117,12 @@ function Flock({ className, birds }: { className: string; birds: [number, number
 // `copy` says that text stands in the mist at the foot of the scene: on phones, where that text is tall, the
 // mountains then stand higher to leave it room (--foot in app.css).
 // The scene has no lower edge: it ends in mist of the page colour, so whatever follows grows out of it.
-// `foot` overrides how much room is left below the mountains, for a hero with nothing standing at its foot.
-export function HeroScene({ title, copy = false, foot, children }: { title: React.ReactNode; copy?: boolean; foot?: string; children?: React.ReactNode }) {
+// `foot` overrides how much room is left below the mountains, for a hero with nothing standing at its foot, and
+// `titleAt` how high the bottom of the title stands (from the bottom of the scene).
+export function HeroScene({ title, copy = false, foot, titleAt, children }: { title: React.ReactNode; copy?: boolean; foot?: string; titleAt?: string; children?: React.ReactNode }) {
 
   return (
-    <div className={`hero-sky pointer-events-none absolute inset-0 overflow-hidden ${copy ? "hero-sky-copy" : ""}`} style={foot ? ({ "--foot": foot } as React.CSSProperties) : undefined}>
+    <div className={`hero-sky pointer-events-none absolute inset-0 overflow-hidden ${copy ? "hero-sky-copy" : ""}`} style={{ ...(foot && { "--foot": foot }), ...(titleAt && { "--title-at": titleAt }) } as React.CSSProperties}>
       <div aria-hidden className="hero-veil absolute inset-0 z-20" />
       <div aria-hidden className="hero-stars absolute inset-0" />
       <div aria-hidden className="hero-stars hero-stars-b absolute inset-0" />
@@ -165,7 +166,7 @@ export function HeroScene({ title, copy = false, foot, children }: { title: Reac
         ]}
       />
       <Ridges from={0} to={2} />
-      <div className="hero-title absolute inset-x-0 bottom-[calc(var(--foot)+27%)]">
+      <div className="hero-title absolute inset-x-0 bottom-[var(--title-at,calc(var(--foot)+27%))]">
         <div className="title-rise mx-auto max-w-6xl px-4 sm:px-8">{title}</div>
       </div>
       <Ridges from={2} to={4} />
