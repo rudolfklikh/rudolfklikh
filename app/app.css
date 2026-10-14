@@ -492,11 +492,11 @@ body {
 /* The sky reaches the haze at the horizon of the 3D view: a quarter down while the view is the upper half
    of the stage, nearly half-way once it fills it. */
 .ascent-sky {
-  background: linear-gradient(to bottom, var(--sky-top) 0%, var(--haze) 30%, var(--haze) 100%);
+  background: linear-gradient(to bottom, var(--bg) 0%, color-mix(in srgb, var(--sky-top) 70%, var(--haze)) 16%, var(--haze) 34%, var(--haze) 100%);
 }
 @media (min-width: 64rem) {
   .ascent-sky {
-    background: linear-gradient(to bottom, var(--sky-top) 0%, var(--haze) 50%, var(--haze) 100%);
+    background: linear-gradient(to bottom, var(--bg) 0%, color-mix(in srgb, var(--sky-top) 75%, var(--haze)) 16%, var(--haze) 55%, var(--haze) 100%);
   }
 }
 
@@ -557,6 +557,8 @@ body {
   height: 50%;
 }
 .ascent-mist {
+  /* Clear at the very top, where the stage grows out of the page colour. */
+  mask-image: linear-gradient(to bottom, transparent, #000 18%);
   background: linear-gradient(to top, var(--haze) 0%, var(--haze) 48%, transparent 60%);
 }
 @media (min-width: 64rem) {

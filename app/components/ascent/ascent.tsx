@@ -232,8 +232,7 @@ export function Ascent() {
 
       </div>
 
-      {/* Soft wavy edges where the stage meets the page above and below it. */}
-      <Wave top className="absolute inset-x-0 top-0 z-20" />
+      {/* The stage grows out of the page colour at the top (.ascent-sky); below it ends in a soft wavy edge. */}
       <Wave className="absolute inset-x-0 bottom-0 z-20" />
       {/* The climb ends in mist of the page colour, so the next section has no edge to cross. */}
       <div aria-hidden className="ascent-end pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[34vh]" />
