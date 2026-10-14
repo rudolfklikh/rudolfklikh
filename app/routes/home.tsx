@@ -65,9 +65,9 @@ function SectionHeading({ title, intro }: { title: string; intro?: string }) {
 // Right under the hero: who he is, in a few lines, and then the numbers, each big with what it counts beside it.
 function Intro() {
   return (
-    <section aria-label="About me" className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20">
+    <section aria-label="About me" className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-14">
       <p className="max-w-4xl text-2xl font-medium leading-snug sm:text-[2rem] sm:leading-tight">{intro.lead}</p>
-      <div className="mt-6 grid max-w-5xl gap-x-12 gap-y-4 text-lg leading-relaxed text-muted md:grid-cols-2">
+      <div className="mt-6 max-w-3xl space-y-4 text-lg leading-relaxed text-muted">
         {intro.text.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
