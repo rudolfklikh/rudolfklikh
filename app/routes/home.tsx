@@ -32,36 +32,26 @@ function Hero() {
   return (
     <section className="relative flex min-h-[max(100svh,48rem)] flex-col justify-end">
       <HeroScene
-        copy
         title={
-          <h1 className="display whitespace-nowrap text-[clamp(2.75rem,10vw,8rem)]">Rudolf Klikh</h1>
+          <div>
+            <h1 className="display whitespace-nowrap text-[clamp(2.75rem,10vw,8rem)]">Rudolf Klikh</h1>
+            <p className="mt-2 text-lg font-semibold tracking-wide text-muted sm:mt-3 sm:text-xl">Software Engineer</p>
+            <div className="pointer-events-auto mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
+              <a href="#ascent" className="hero-button hero-button-main">
+                My Way
+                <span aria-hidden className="hero-button-arrow">
+                  ↓
+                </span>
+              </a>
+              <a href="#contact" className="hero-button">
+                Get in Touch
+              </a>
+            </div>
+          </div>
         }
       >
         <HeroClimber className="absolute -bottom-[6%] right-0 w-[56vw] max-w-[21rem] sm:right-[1%] sm:w-[40vw] sm:max-w-[33rem]" />
       </HeroScene>
-      {/* The copy stands in the mist at the foot of the mountains, and the page goes on from there. */}
-      <div className="hero-copy relative z-10 mx-auto grid w-full max-w-6xl gap-x-16 gap-y-6 px-4 pb-8 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
-        <p className="animate-float-in max-w-xl text-2xl font-extrabold leading-tight sm:text-[2rem]">
-          Software engineer. I build front-ends that stay fast when the load gets serious.
-        </p>
-        <div className="animate-float-in">
-          <p className="max-w-md leading-relaxed text-muted">
-            Seven years on products for a bank, a public safety company and big enterprise teams. I care how fast it runs,
-            how it is put together, and whether the next person can work in it.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <a href="#ascent" className="hero-button hero-button-main group">
-              See the climb
-              <span aria-hidden className="hero-button-arrow">
-                ↓
-              </span>
-            </a>
-            <a href="#contact" className="hero-button">
-              Get in touch
-            </a>
-          </div>
-        </div>
-      </div>
     </section>
   );
 }

@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ridge } from "~/lib/ridges";
 import { about } from "~/lib/site";
 
 // Runs `frame` on every animation frame while `ref` is on screen, with the seconds since the last one.
@@ -268,9 +269,10 @@ function HeavyBag() {
     const bagW = Math.min(width * 0.2, height * 0.28);
     const bagH = height * 0.56;
 
-    // The beam it hangs from.
+    // The beam it hangs from, and the bracket right above the bag.
     context.fillStyle = dark ? "#2b3644" : "#3d4651";
     context.fillRect(pivotX - width * 0.22, pivotY - 6, width * 0.44, 8);
+    context.fillRect(pivotX - 7, pivotY - 2, 14, 6);
 
     // Shadow on the floor, sliding with the swing.
     const floor = height * 0.93;
@@ -286,30 +288,46 @@ function HeavyBag() {
     context.translate(pivotX, pivotY);
     context.rotate(s.angle);
 
-    // Chains: four of them from the swivel to the rim of the bag.
-    context.strokeStyle = dark ? "#8e99a6" : "#6f7781";
-    context.lineWidth = 1.6;
-    context.setLineDash([3, 2.5]);
-    for (const k of [-1, -0.35, 0.35, 1]) {
-      context.beginPath();
-      context.moveTo(0, 10);
-      context.lineTo((k * bagW) / 2, chain);
-      context.stroke();
-    }
-    context.setLineDash([]);
-    context.beginPath();
-    context.moveTo(0, 0);
-    context.lineTo(0, 10);
-    context.lineWidth = 3;
-    context.stroke();
-    context.beginPath();
-    context.arc(0, 11, 4, 0, Math.PI * 2);
-    context.stroke();
-
     // The bag: rounded leather, lit from the left, squashed sideways for a moment after a hit.
     const w = bagW * (1 + s.squash * 0.18);
     const h = bagH * (1 - s.squash * 0.06);
     const top = chain;
+    const metal = dark ? "#9aa5b2" : "#6f7781";
+
+    // One chain from the bracket to a swivel ring, then four short ones down to the D-rings on the bag's cap.
+    context.strokeStyle = metal;
+    context.lineCap = "round";
+    context.lineWidth = 2.4;
+    context.setLineDash([3.5, 2.5]);
+    context.beginPath();
+    context.moveTo(0, 0);
+    context.lineTo(0, chain * 0.42);
+    context.stroke();
+    context.lineWidth = 1.6;
+    const ringY = chain * 0.46;
+    for (const k of [-0.36, -0.12, 0.12, 0.36]) {
+      context.beginPath();
+      context.moveTo(k * w * 0.18, ringY + 3);
+      context.lineTo(k * w, top - 1);
+      context.stroke();
+    }
+    context.setLineDash([]);
+    context.lineWidth = 2.2;
+    context.beginPath();
+    context.arc(0, ringY, 4, 0, Math.PI * 2);
+    context.stroke();
+    // The cap: a dark leather disc on top of the bag, with its D-rings.
+    context.fillStyle = "#3a0f09";
+    context.beginPath();
+    context.ellipse(0, top + 1, w * 0.48, 5, 0, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = metal;
+    context.lineWidth = 1.6;
+    for (const k of [-0.36, -0.12, 0.12, 0.36]) {
+      context.beginPath();
+      context.arc(k * w, top - 1, 2.2, Math.PI, 0);
+      context.stroke();
+    }
     const leather = context.createLinearGradient(-w / 2, 0, w / 2, 0);
     leather.addColorStop(0, "#8f2a1c");
     leather.addColorStop(0.28, "#c2412b");
@@ -317,7 +335,7 @@ function HeavyBag() {
     leather.addColorStop(1, "#4a120b");
     context.fillStyle = leather;
     context.beginPath();
-    context.roundRect(-w / 2, top, w, h, [w * 0.18, w * 0.18, w * 0.42, w * 0.42]);
+    context.roundRect(-w / 2, top, w, h, [w * 0.12, w * 0.12, w * 0.42, w * 0.42]);
     context.fill();
     // Bands at the top and the bottom, and a highlight down the lit side.
     context.fillStyle = "rgb(0 0 0 / 0.35)";
@@ -402,134 +420,117 @@ function HeavyBag() {
   return <canvas ref={ref} className="h-full w-full cursor-pointer" onPointerMove={onPointerMove} onPointerDown={hit} aria-label="A heavy bag; click it to throw a punch" />;
 }
 
-// ---------- Outdoors: a valley to look into ----------
+// ---------- Outdoors: a camp at the edge of the forest ----------
 
-// Ridges painted from far to near in the colours of the hour, a forest line in front, mist drifting through the
-// valley, and birds by day or fireflies by night. The view shifts a little as the pointer moves over it.
-function ridgeHeight(seed: number, x: number) {
+// The same flat ridges as the hero, in the colours of the hour, a line of pines, a tent and a fire burning in front
+// of it. Click the fire to throw on another log; move over the scene and the ridges shift, far ones least.
+const VALLEY = [
+  ridge({ seed: 61, width: 520, height: 260, base: 120, rise: 70, peaks: 3, snowline: 0.62 }),
+  ridge({ seed: 74, width: 520, height: 260, base: 150, rise: 60, peaks: 4, snowline: 0.9 }),
+  ridge({ seed: 88, width: 520, height: 260, base: 178, rise: 46, peaks: 5 }),
+];
+// Pines along the forest line: x, height, and how far back they stand (0 front, 1 back).
+const PINES = Array.from({ length: 34 }, (_, i) => {
+  const x = -60 + i * 16 + ((i * 37) % 9);
+  const back = i % 2;
+  return { x, h: 30 + ((i * 53) % 22) - back * 8, back };
+});
+
+function Pine({ x, h, y }: { x: number; h: number; y: number }) {
+  const w = h * 0.42;
   return (
-    Math.sin(x * 0.011 + seed * 1.7) * 0.5 +
-    Math.sin(x * 0.027 + seed * 3.1) * 0.28 +
-    Math.sin(x * 0.061 + seed * 5.3) * 0.14 +
-    Math.abs(Math.sin(x * 0.0045 + seed)) * 0.6
+    <path
+      d={`M${x} ${y - h}L${x - w * 0.55} ${y - h * 0.55}H${x - w * 0.3}L${x - w * 0.8} ${y - h * 0.2}H${x - w * 0.45}L${x - w} ${y}H${x + w}L${x + w * 0.45} ${y - h * 0.2}H${x + w * 0.8}L${x + w * 0.3} ${y - h * 0.55}H${x + w * 0.55}Z`}
+    />
   );
 }
 
 function Outdoors() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const state = useRef({ look: 0, lookTarget: 0, clock: 0 });
+  const ref = useRef<SVGSVGElement>(null);
+  const [logs, setLogs] = useState(0);
 
-  useCanvas(ref, (context, width, height, dt) => {
-    const s = state.current;
-    const dark = night();
-    s.clock += dt;
-    s.look += (s.lookTarget - s.look) * Math.min(1, dt * 3);
-
-    // Sky
-    const sky = context.createLinearGradient(0, 0, 0, height);
-    sky.addColorStop(0, dark ? "#071224" : "#7fb5dc");
-    sky.addColorStop(0.7, dark ? "#1b2c46" : "#f2d9b8");
-    context.fillStyle = sky;
-    context.fillRect(0, 0, width, height);
-    // Sun or moon, low over the ridges.
-    const glow = context.createRadialGradient(width * 0.7, height * 0.42, 0, width * 0.7, height * 0.42, height * 0.4);
-    glow.addColorStop(0, dark ? "rgb(220 235 255 / 0.35)" : "rgb(255 230 180 / 0.9)");
-    glow.addColorStop(1, "rgb(255 255 255 / 0)");
-    context.fillStyle = glow;
-    context.fillRect(0, 0, width, height);
-    context.fillStyle = dark ? "#eef4ff" : "#fff3d6";
-    context.beginPath();
-    context.arc(width * 0.7 - s.look * 4, height * 0.42, height * 0.07, 0, Math.PI * 2);
-    context.fill();
-
-    // Ridges, far to near: each one darker and closer, each one moving more with the pointer.
-    const layers = dark
-      ? ["#22344f", "#1a2a41", "#132134", "#0d1828"]
-      : ["#a9bdd0", "#7f9db8", "#5a7d97", "#3c5c71"];
-    layers.forEach((color, i) => {
-      const base = height * (0.5 + i * 0.1);
-      const rise = height * (0.22 - i * 0.03);
-      const shift = s.look * (8 + i * 14);
-      context.fillStyle = color;
-      context.beginPath();
-      context.moveTo(0, height);
-      for (let x = 0; x <= width; x += 4) context.lineTo(x, base - ridgeHeight(i + 2, x + shift + i * 300) * rise);
-      context.lineTo(width, height);
-      context.fill();
-      // Mist lying in the valley behind each ridge.
-      const mist = context.createLinearGradient(0, base - rise * 0.2, 0, base + height * 0.08);
-      mist.addColorStop(0, "rgb(255 255 255 / 0)");
-      mist.addColorStop(1, dark ? "rgb(120 150 190 / 0.12)" : "rgb(255 255 255 / 0.28)");
-      context.fillStyle = mist;
-      context.fillRect(0, base - rise * 0.2, width, height * 0.1 + rise * 0.2);
-    });
-
-    // A forest line in front: pines of different heights along the bottom.
-    const shift = s.look * 70;
-    context.fillStyle = dark ? "#060d17" : "#1f3d33";
-    context.beginPath();
-    context.moveTo(0, height);
-    for (let x = -40; x <= width + 40; x += 11) {
-      const px = x - (shift % 11);
-      const n = Math.sin((x + Math.floor(shift / 11) * 11) * 0.37) * 0.5 + Math.sin(x * 0.11) * 0.5;
-      const tree = height * (0.12 + (n + 1) * 0.06);
-      context.lineTo(px - 6, height * 0.97);
-      context.lineTo(px, height * 0.97 - tree);
-      context.lineTo(px + 6, height * 0.97);
-    }
-    context.lineTo(width, height);
-    context.fill();
-
-    // Mist drifting slowly across.
-    for (let k = 0; k < 3; k++) {
-      const x = ((s.clock * (8 + k * 5) + k * 260) % (width + 400)) - 200;
-      const band = context.createRadialGradient(x, height * (0.7 + k * 0.06), 0, x, height * (0.7 + k * 0.06), 160);
-      band.addColorStop(0, dark ? "rgb(150 175 210 / 0.12)" : "rgb(255 255 255 / 0.32)");
-      band.addColorStop(1, "rgb(255 255 255 / 0)");
-      context.fillStyle = band;
-      context.fillRect(x - 200, height * 0.5, 400, height * 0.5);
-    }
-
-    if (dark) {
-      // Fireflies over the trees.
-      for (let k = 0; k < 14; k++) {
-        const x = (k * 97 + Math.sin(s.clock * 0.5 + k) * 20) % width;
-        const y = height * 0.72 + Math.sin(s.clock * 0.8 + k * 1.7) * height * 0.08;
-        context.globalAlpha = 0.4 + 0.6 * Math.max(0, Math.sin(s.clock * 2 + k * 2.3));
-        context.fillStyle = "#ffe68a";
-        context.beginPath();
-        context.arc(x, y, 1.6, 0, Math.PI * 2);
-        context.fill();
-      }
-      context.globalAlpha = 1;
-    } else {
-      // A pair of birds gliding.
-      context.strokeStyle = "#2b3a46";
-      context.lineWidth = 1.6;
-      for (let k = 0; k < 2; k++) {
-        const x = ((s.clock * 22 + k * 30) % (width + 120)) - 60;
-        const y = height * (0.24 + k * 0.05) + Math.sin(s.clock + k) * 4;
-        const flap = Math.sin(s.clock * 6 + k) * 3;
-        context.beginPath();
-        context.moveTo(x - 7, y - flap);
-        context.quadraticCurveTo(x - 3, y - 3, x, y);
-        context.quadraticCurveTo(x + 3, y - 3, x + 7, y - flap);
-        context.stroke();
-      }
-    }
-  });
+  function look(event: React.PointerEvent) {
+    const box = event.currentTarget.getBoundingClientRect();
+    ref.current?.style.setProperty("--look", (((event.clientX - box.left) / box.width) * 2 - 1).toFixed(3));
+  }
 
   return (
-    <canvas
+    <svg
       ref={ref}
-      className="h-full w-full"
-      onPointerMove={(event) => {
-        const box = event.currentTarget.getBoundingClientRect();
-        state.current.lookTarget = ((event.clientX - box.left) / box.width) * 2 - 1;
-      }}
-      onPointerLeave={() => (state.current.lookTarget = 0)}
-      aria-label="A valley of ridges and forest; move over it to look around"
-    />
+      viewBox="0 0 400 260"
+      preserveAspectRatio="xMidYMid slice"
+      className="camp h-full w-full"
+      onPointerMove={look}
+      onPointerLeave={() => ref.current?.style.setProperty("--look", "0")}
+      role="img"
+      aria-label="A tent and a campfire at the edge of a forest, under the mountains"
+    >
+      <defs>
+        <linearGradient id="camp-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style={{ stopColor: "var(--sky-top)" }} />
+          <stop offset="0.75" style={{ stopColor: "var(--sky-bottom)" }} />
+        </linearGradient>
+        <radialGradient id="camp-glow">
+          <stop offset="0" stopColor="#ffb35c" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#ffb35c" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="400" height="260" fill="url(#camp-sky)" />
+      <g className="camp-stars" fill="#fff">
+        {[
+          [40, 30], [92, 18], [150, 42], [210, 14], [262, 34], [330, 22], [372, 48], [118, 64], [300, 70],
+        ].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="1" />
+        ))}
+      </g>
+      <circle cx="318" cy="62" r="16" className="camp-sun" />
+
+      {VALLEY.map((layer, i) => (
+        <g key={i} className="camp-layer" style={{ "--depth": 4 + i * 6 } as React.CSSProperties}>
+          <g transform="translate(-60 0)">
+            <path d={layer.body} className={`ridge-${i + 1}`} />
+            {layer.snow.map((d) => (
+              <path key={d} d={d} className="ridge-snow" opacity={0.9 - i * 0.2} />
+            ))}
+          </g>
+        </g>
+      ))}
+
+      {/* The forest line, two rows deep */}
+      <g className="camp-layer" style={{ "--depth": 22 } as React.CSSProperties}>
+        <g className="ridge-4" opacity="0.75">
+          {PINES.filter((p) => p.back).map((p) => (
+            <Pine key={p.x} x={p.x} h={p.h} y={204} />
+          ))}
+        </g>
+        <path d="M-60 200Q100 192 200 198T460 196V260H-60Z" className="ridge-4" />
+        <g className="ridge-4">
+          {PINES.filter((p) => !p.back).map((p) => (
+            <Pine key={p.x} x={p.x} h={p.h} y={212} />
+          ))}
+        </g>
+      </g>
+
+      {/* The meadow in front, the tent and the fire */}
+      <g className="camp-layer" style={{ "--depth": 34 } as React.CSSProperties}>
+        <path d="M-60 222Q120 208 220 216T460 214V260H-60Z" className="camp-meadow" />
+        <ellipse cx="236" cy="236" rx={60 + logs * 6} ry={16 + logs * 1.5} fill="url(#camp-glow)" className="camp-firelight" />
+        <path d="M120 236 158 184 196 236Z" className="camp-tent" />
+        <path d="M158 184 164 236H150Z" className="camp-tent-door" />
+        <path d="M158 184 196 236" className="camp-tent-edge" />
+        <g transform="translate(236 238)" onClick={() => setLogs((n) => Math.min(n + 1, 4))} className="camp-fire" style={{ "--fire": 1 + logs * 0.18 } as React.CSSProperties}>
+          <rect x="-24" y="-18" width="48" height="26" fill="transparent" />
+          <path d="M-11-1 9-6M-9-6 11-1" className="camp-logs" />
+          <g className="camp-flames">
+            <path className="flame flame-a" d="M0-26C6-16 9-10 6-4 4 0-4 0-6-4-9-10-4-14 0-26Z" />
+            <path className="flame flame-b" d="M-1-18C3-12 5-8 3-4 1-2-3-2-4-4-6-8-3-11-1-18Z" />
+          </g>
+          {Array.from({ length: 5 + logs * 2 }, (_, k) => (
+            <circle key={k} className="spark" r="0.9" cx={(k % 3) * 2 - 2} cy="-10" style={{ animationDelay: `${(k * 0.37) % 1.8}s`, "--drift": `${((k * 7) % 11) - 5}px` } as React.CSSProperties} />
+          ))}
+        </g>
+      </g>
+    </svg>
   );
 }
 

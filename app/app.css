@@ -372,10 +372,26 @@ body {
 }
 .hero-button:hover { transform: translateY(-2px); border-color: var(--text); }
 .hero-button-main {
+  position: relative;
+  overflow: hidden;
   padding-right: 0.4rem;
   border-color: var(--text);
   background: var(--text);
   color: var(--bg);
+  box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--text) 60%, transparent);
+}
+/* A slow glint across the main button, now and then. */
+.hero-button-main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%);
+  translate: -100% 0;
+  animation: glint 5s ease-in-out 2s infinite;
+}
+@keyframes glint {
+  0%, 70% { translate: -100% 0; }
+  100% { translate: 100% 0; }
 }
 .hero-button-arrow {
   display: grid;
@@ -624,6 +640,37 @@ body {
   transition: transform 0.7s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.7s ease-in;
 }
 
+/* ---------- The camp (Outdoors on About) ---------- */
+
+.camp-layer { transform: translateX(calc(var(--look, 0) * var(--depth) * -1px)); transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.camp-sun { fill: var(--sun); }
+[data-theme="dark"] .camp-sun { fill: #eef4ff; }
+.camp-stars { opacity: var(--star); }
+.camp-meadow { fill: color-mix(in srgb, var(--ridge-4) 80%, #2f5c47); }
+.camp-tent { fill: var(--glow); }
+.camp-tent-door { fill: #3a1a0e; }
+.camp-tent-edge { stroke: color-mix(in srgb, var(--glow) 60%, #000); stroke-width: 1.5; fill: none; }
+.camp-logs { stroke: #5b3a22; stroke-width: 3.2; stroke-linecap: round; fill: none; }
+.camp-fire { cursor: pointer; }
+.camp-flames { transform: scale(var(--fire)); transform-origin: 0 -2px; transition: transform 0.6s var(--ease-spring); }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; }
+.flame-a { fill: #ff7a2b; animation: flicker 0.9s ease-in-out infinite alternate; }
+.flame-b { fill: #ffd25c; animation: flicker 0.6s ease-in-out infinite alternate-reverse; }
+@keyframes flicker {
+  from { transform: scale(1, 1) skewX(-3deg); }
+  to { transform: scale(0.9, 1.12) skewX(4deg); }
+}
+.camp-firelight { animation: glow 1.4s ease-in-out infinite alternate; }
+@keyframes glow {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}
+.spark { fill: #ffd25c; animation: spark 1.8s ease-out infinite; }
+@keyframes spark {
+  from { transform: translate(0, 0); opacity: 1; }
+  to { transform: translate(var(--drift), -34px); opacity: 0; }
+}
+
 /* ---------- Hero climber ---------- */
 
 /* The posters of the figure: the day one by day, the night one by night, crossfading with the time-lapse. Once the
@@ -710,7 +757,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-float-in, .animate-bob, .hero-cloud, .steam path, .title-rise, .hero-title, .flock, .wing, .hero-stars, .meteor { animation: none; }
+  .animate-float-in, .animate-bob, .hero-cloud, .steam path, .title-rise, .hero-title, .flock, .wing, .hero-stars, .meteor, .hero-button-main::after, .flame, .spark, .camp-firelight { animation: none; }
   .hero-veil { display: none; }
   .camp-part { transform: none; }
 }

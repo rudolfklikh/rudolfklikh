@@ -93,11 +93,11 @@ function Pass() {
           <br />
           {site.lastName}
         </p>
-        <dl className="mt-8 grid gap-x-6 gap-y-4 border-t border-white/15 pt-6 sm:grid-cols-3">
+        <dl className="mt-8 flex flex-wrap justify-between gap-x-8 gap-y-4 border-t border-white/15 pt-6">
           {about.pass.map((field) => (
             <div key={field.label}>
               <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#7f95a8]">{field.label}</dt>
-              <dd className="mt-0.5 font-bold leading-snug">{field.value}</dd>
+              <dd className="mt-0.5 whitespace-nowrap font-bold leading-snug">{field.value}</dd>
             </div>
           ))}
         </dl>

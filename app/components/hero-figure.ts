@@ -188,7 +188,8 @@ export function createHeroFigure(canvas: HTMLCanvasElement): HeroFigure {
     const breath = Math.sin(clock * 1.7);
     funko.torso.scale.set(1 + breath * 0.004, 1 + breath * 0.007, 1 + breath * 0.01);
     funko.head.position.y = funko.neck * (1 + breath * 0.007);
-    funko.head.rotation.set(-0.3 + look.y * 0.2, -0.3 + look.x * 0.45 + Math.sin(clock * 0.5) * 0.05, Math.sin(clock * 0.7) * 0.03);
+    // He follows the pointer sideways and down, but never tips his head back further than he already looks.
+    funko.head.rotation.set(-0.3 + Math.max(0, look.y) * 0.2, -0.3 + look.x * 0.45 + Math.sin(clock * 0.5) * 0.05, Math.sin(clock * 0.7) * 0.03);
 
     // The wave: the left arm goes up above the shoulder, the forearm swings side to side over his head with the palm
     // to the front, and down again.
