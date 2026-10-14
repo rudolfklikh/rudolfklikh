@@ -26,12 +26,12 @@
   --fig-b: #c3ccd5;
   --sun-halo: rgb(255 214 150 / 0.55);
   /* The hero's mountains, far to near, and the valley air at their feet. */
-  --layer-1: #a9bfd6;
-  --layer-2: #7c97b6;
-  --layer-3: #57799a;
-  --layer-4: #3b5e7b;
-  --layer-5: #2a4a64;
-  --valley: #dce8f1;
+  --layer-1: #b7cbe0;
+  --layer-2: #87a3c2;
+  --layer-3: #6687a8;
+  --layer-4: #4a6c8c;
+  --layer-5: #33536f;
+  --valley: #e4eef6;
   --ridge-1: #b4cbdb;
   --ridge-2: #86a5bd;
   --ridge-3: #557994;
@@ -349,6 +349,19 @@ body {
    The page opens like morning mist lifting: a pale veil clears, the ridges settle into place from far to near,
    and the title rises from behind them. */
 
+/* Depth as the page scrolls: far ridges sink slower than the page rises, near ones keep pace, so the valley opens
+   up a little. Driven by the scroll position itself, on the compositor, so it cannot lag. */
+@supports (animation-timeline: scroll()) {
+  .hero-layer {
+    animation: layer-sink linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 100vh;
+  }
+}
+@keyframes layer-sink {
+  to { transform: translateY(calc(var(--depth) * 26px)); }
+}
+
 @media (max-width: 40rem) {
   .hero-sky-copy { --foot: 37%; }
 }
@@ -446,6 +459,8 @@ body {
 .ridge-3 { fill: var(--ridge-3); }
 .ridge-4 { fill: var(--ridge-4); }
 .ridge-snow { fill: var(--snow); }
+.hero-snow { fill: color-mix(in srgb, var(--snow) 88%, var(--layer-2)); }
+[data-theme="dark"] .hero-snow { fill: color-mix(in srgb, var(--snow) 40%, var(--layer-2)); }
 
 .hero-cloud {
   fill: var(--cloud);
@@ -793,7 +808,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-float-in, .animate-bob, .hero-cloud, .steam path, .title-rise, .hero-title, .flock, .wing, .hero-stars, .meteor, .hero-button-main::after, .flame, .spark, .camp-firelight { animation: none; }
+  .animate-float-in, .animate-bob, .hero-cloud, .steam path, .title-rise, .hero-title, .hero-layer, .flock, .wing, .hero-stars, .meteor, .hero-button-main::after, .flame, .spark, .camp-firelight { animation: none; }
   .hero-veil { display: none; }
   .camp-part { transform: none; }
 }

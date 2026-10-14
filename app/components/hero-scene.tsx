@@ -5,55 +5,53 @@ const HEIGHT = 560;
 // Every layer runs on below the viewBox, down past the foot of the scene, so none has a straight lower edge.
 const DEPTH = HEIGHT + 400;
 
-// Far to near, as from a valley in the Tatras: a far jagged range on the left, one big rock massif on the right,
-// lower ridges in front of them with a little forest on the nearest ones. Each layer is lighter at its foot, where the
-// valley air sits between it and the next one.
+// Far to near: a pale range far away, one big massif right of centre, and lower ridges in front, each darker
+// than the one behind and fading into the valley air at its foot. The nearest stands in front of the rock he
+// sits on, so the rock rises out of it.
 const layers = [
   range({
-    seed: 4, width: WIDTH, height: DEPTH, base: 300, rise: 200, rugged: 0.4,
+    seed: 4, width: WIDTH, height: DEPTH, base: 330, rise: 260,
     peaks: [
-      { at: 0.05, height: 0.7, width: 0.2 },
-      { at: 0.17, height: 0.95, width: 0.2, lean: 0.2 },
-      { at: 0.3, height: 0.75, width: 0.18 },
-      { at: 0.43, height: 0.85, width: 0.2, lean: -0.2 },
-      { at: 0.56, height: 0.55, width: 0.2 },
-      { at: 0.95, height: 0.6, width: 0.2 },
+      { at: 0.06, height: 0.45, spread: 0.1, round: 0.2 },
+      { at: 0.22, height: 0.72, spread: 0.08, lean: 0.35 },
+      { at: 0.36, height: 0.5, spread: 0.1, lean: -0.2, round: 0.25 },
+      { at: 0.47, height: 0.6, spread: 0.07 },
+      { at: 0.9, height: 0.5, spread: 0.1, round: 0.2 },
     ],
   }),
   range({
-    seed: 11, width: WIDTH, height: DEPTH, base: 330, rise: 300, rugged: 0.3,
+    seed: 11, width: WIDTH, height: DEPTH, base: 360, rise: 340, snowline: 0.74,
     peaks: [
-      { at: 0.2, height: 0.22, width: 0.4 },
-      { at: 0.63, height: 0.6, width: 0.3, lean: -0.3 },
-      { at: 0.8, height: 1, width: 0.42, lean: -0.15 },
-      { at: 0.97, height: 0.78, width: 0.24 },
+      { at: 0.15, height: 0.25, spread: 0.2, round: 0.3 },
+      { at: 0.52, height: 0.55, spread: 0.07, lean: -0.3 },
+      { at: 0.63, height: 1, spread: 0.1, lean: 0.15, round: 0.14 },
+      { at: 0.76, height: 0.68, spread: 0.08 },
+      { at: 0.95, height: 0.6, spread: 0.08, round: 0.2 },
     ],
   }),
   range({
-    seed: 23, width: WIDTH, height: DEPTH, base: 420, rise: 170, rugged: 0.15,
+    seed: 23, width: WIDTH, height: DEPTH, base: 440, rise: 170,
     peaks: [
-      { at: 0.08, height: 0.55, width: 0.3 },
-      { at: 0.28, height: 0.45, width: 0.3 },
-      { at: 0.48, height: 0.7, width: 0.32, lean: 0.3 },
-      { at: 0.7, height: 0.85, width: 0.35, lean: -0.2 },
-      { at: 0.92, height: 0.6, width: 0.3 },
+      { at: 0.05, height: 0.5, spread: 0.12 },
+      { at: 0.3, height: 0.42, spread: 0.14 },
+      { at: 0.55, height: 0.62, spread: 0.12, lean: 0.3 },
+      { at: 0.75, height: 0.78, spread: 0.13 },
+      { at: 1, height: 0.55, spread: 0.1 },
     ],
   }),
-  // A little forest on the near ridges.
   range({
-    seed: 37, width: WIDTH, height: DEPTH, base: 490, rise: 120, forest: 6,
+    seed: 37, width: WIDTH, height: DEPTH, base: 510, rise: 130,
     peaks: [
-      { at: 0.15, height: 0.6, width: 0.4 },
-      { at: 0.45, height: 0.4, width: 0.4 },
-      { at: 0.78, height: 0.75, width: 0.45, lean: 0.2 },
+      { at: 0.15, height: 0.6, spread: 0.2 },
+      { at: 0.5, height: 0.4, spread: 0.2 },
+      { at: 0.86, height: 0.7, spread: 0.2 },
     ],
   }),
-  // The nearest ridge stands in front of the rock he sits on too, so the rock rises out of the forest.
   range({
-    seed: 61, width: WIDTH, height: DEPTH, base: 610, rise: 140, forest: 7,
+    seed: 61, width: WIDTH, height: DEPTH, base: 610, rise: 150,
     peaks: [
-      { at: 0.8, height: 0.85, width: 0.9 },
-      { at: 0.2, height: 0.3, width: 0.5 },
+      { at: 0.82, height: 0.85, spread: 0.25, round: 0.3 },
+      { at: 0.15, height: 0.3, spread: 0.25, round: 0.3 },
     ],
   }),
 ];
@@ -66,7 +64,7 @@ const clouds = [
 
 // The colour a layer fades to at its foot: the valley air between it and the next ridge. The nearest one has
 // nothing in front of it and stays solid.
-const foot = (i: number) => (i < 4 ? `color-mix(in srgb, var(--layer-${i + 1}) 62%, var(--valley))` : `var(--layer-${i + 1})`);
+const foot = (i: number) => `color-mix(in srgb, var(--layer-${i + 1}) ${i < 4 ? 50 : 80}%, var(--valley))`;
 
 function Ridges({ from, to }: { from: number; to: number }) {
   return (
@@ -74,16 +72,20 @@ function Ridges({ from, to }: { from: number; to: number }) {
       <defs>
         {layers.slice(from, to).map((_, n) => (
           <linearGradient key={n} id={`hero-layer-${from + n}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0.1" style={{ stopColor: `var(--layer-${from + n + 1})` }} />
-            <stop offset="0.5" style={{ stopColor: foot(from + n) }} />
+            <stop offset="0.04" style={{ stopColor: `var(--layer-${from + n + 1})` }} />
+            <stop offset="0.42" style={{ stopColor: foot(from + n) }} />
           </linearGradient>
         ))}
       </defs>
-      {layers.slice(from, to).map((d, n) => {
+      {layers.slice(from, to).map(({ body, snow }, n) => {
         const i = from + n;
         return (
-          <g key={i}>
-            <path d={d} fill={`url(#hero-layer-${i})`} />
+          // The farther the layer, the more it lags behind as the page scrolls (.hero-layer in app.css).
+          <g key={i} className="hero-layer" style={{ "--depth": 4 - i } as React.CSSProperties}>
+            <path d={body} fill={`url(#hero-layer-${i})`} />
+            {snow.map((d) => (
+              <path key={d} d={d} className="hero-snow" />
+            ))}
           </g>
         );
       })}
