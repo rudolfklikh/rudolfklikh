@@ -36,7 +36,7 @@ function Hero() {
       <HeroScene
         copy
         title={
-          <h1 className="display text-[clamp(4.5rem,19vw,11rem)]">
+          <h1 className="display text-[clamp(3.25rem,13vw,8rem)]">
             Rudolf
             <br />
             Klikh

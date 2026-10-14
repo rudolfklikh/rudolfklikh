@@ -21,10 +21,13 @@ export function setTheme(next: Theme) {
   if (currentTheme() === next) return;
   const root = document.documentElement;
   halfTurns = (halfTurns ?? (currentTheme() === "dark" ? 1 : 0)) + 1;
+  // Everything that reads the theme hears about it after the page has actually switched: with a view transition
+  // that happens a moment later, and a toggle told too early would keep asking for the theme it already has.
   const apply = () => {
     root.style.setProperty("--sky-turn", `${halfTurns! * 180}deg`);
     root.dataset.theme = next;
     root.classList.add("theme-shift");
+    listeners.forEach((listener) => listener());
   };
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!still && "startViewTransition" in document) document.startViewTransition(apply);
@@ -40,7 +43,6 @@ export function setTheme(next: Theme) {
   try {
     localStorage.setItem("theme", next);
   } catch {}
-  listeners.forEach((listener) => listener());
 }
 
 // The real value is set on <html> before hydration, so the prerendered page gets null and the client the theme.

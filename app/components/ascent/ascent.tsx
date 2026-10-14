@@ -214,27 +214,6 @@ export function Ascent() {
           </ol>
         </div>
 
-        {/* The rail at the side: one line from the foot to the summit, a dot on it for every camp, the line filling
-            as you climb. Dots and line share one centre, and the names sit to their left. */}
-        <nav aria-label="Camps" className="camp-rail absolute right-4 top-[27%] hidden h-[30vh] -translate-y-1/2 sm:right-8 sm:block lg:top-1/2 lg:h-[42vh]">
-          <span aria-hidden className="camp-rail-line" />
-          <span aria-hidden className="camp-rail-line camp-rail-fill" />
-          {camps.map((camp, i) => (
-            <button
-              key={camp.label}
-              type="button"
-              aria-current={i === active ? "step" : undefined}
-              onClick={() => goTo(i)}
-              className="camp-rail-stop"
-              style={{ bottom: `${(i / LAST) * 100}%` }}
-              data-passed={i <= active}
-              data-active={i === active}
-            >
-              <span className="camp-rail-name">{camp.label}</span>
-              <span aria-hidden className="camp-rail-dot" />
-            </button>
-          ))}
-        </nav>
       </div>
 
       {/* The climb ends in mist of the page colour, so the next section has no edge to cross. */}

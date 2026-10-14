@@ -514,53 +514,6 @@ body {
 .camp-nav { transition: color 0.2s ease, transform 0.3s var(--ease-spring); }
 .camp-nav:hover { color: var(--primary); }
 
-/* The rail: line, fill and dots all centred on x = 0 of the rail, so they always line up. */
-.camp-rail { width: 0; }
-.camp-rail-line {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 2px;
-  translate: -50% 0;
-  border-radius: 1px;
-  background: color-mix(in srgb, var(--text) 20%, transparent);
-}
-.camp-rail-fill {
-  background: var(--glow);
-  transform-origin: bottom;
-  transform: scaleY(var(--climb, 0));
-}
-.camp-rail-stop {
-  position: absolute;
-  left: 0;
-  translate: 0 50%;
-  display: flex;
-  align-items: center;
-}
-.camp-rail-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  translate: -50% 0;
-  background: var(--haze);
-  border: 2px solid color-mix(in srgb, var(--text) 45%, transparent);
-  transition: background-color 0.3s ease, border-color 0.3s ease, scale 0.4s var(--ease-spring);
-}
-.camp-rail-stop[data-passed="true"] .camp-rail-dot { background: var(--glow); border-color: var(--glow); }
-.camp-rail-stop[data-active="true"] .camp-rail-dot { scale: 1.5; }
-.camp-rail-name {
-  position: absolute;
-  right: 14px;
-  white-space: nowrap;
-  font-size: 0.8rem;
-  color: var(--muted);
-  opacity: 0;
-  transition: opacity 0.3s ease, color 0.3s ease;
-}
-.camp-rail-stop:hover .camp-rail-name,
-.camp-rail-stop[data-active="true"] .camp-rail-name { opacity: 1; }
-.camp-rail-stop[data-active="true"] .camp-rail-name { color: var(--text); font-weight: 700; }
 
 
 
@@ -653,7 +606,7 @@ body {
 
 /* Each Off the route scene sits straight on the page and fades out at its edges: no frame, no card. */
 .off-scene {
-  mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 72% at 50% 50%, #000 48%, transparent 100%);
 }
 .hit-burst { animation: hit-burst 0.35s ease-out forwards; }
 @keyframes hit-burst {

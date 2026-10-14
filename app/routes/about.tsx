@@ -21,7 +21,7 @@ export default function About() {
       <section className="relative h-[max(100svh,48rem)]">
         <HeroScene
           title={
-            <h1 className="display text-[clamp(3.25rem,12vw,9rem)]">
+            <h1 className="display text-[clamp(2.75rem,10vw,7rem)]">
               The climber
               <br />
               behind the route

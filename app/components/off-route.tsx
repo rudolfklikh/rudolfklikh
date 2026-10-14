@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { about } from "~/lib/site";
 
 // Runs `frame` on every animation frame while `ref` is on screen, with the seconds since the last one.
@@ -217,124 +217,319 @@ function Globe() {
   );
 }
 
+// A canvas that fills its box at the screen's pixel density; `draw` gets the context in CSS pixels.
+function useCanvas(ref: React.RefObject<HTMLCanvasElement | null>, draw: (context: CanvasRenderingContext2D, width: number, height: number, dt: number) => void) {
+  useLoop(ref, (dt) => {
+    const canvas = ref.current!;
+    const context = canvas.getContext("2d")!;
+    const ratio = Math.min(window.devicePixelRatio, 2);
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+    }
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, width, height);
+    draw(context, width, height, dt);
+  });
+}
+
+const night = () => document.documentElement.dataset.theme === "dark";
+
 // ---------- Muay Thai: a heavy bag to hit ----------
 
+// A leather heavy bag hanging on chains. Hit it: it swings away from the side you hit, squashes for a moment,
+// the chains rattle and a little dust comes off. The harder the swipe, the harder the punch.
 function HeavyBag() {
-  const ref = useRef<HTMLDivElement>(null);
-  const bag = useRef<SVGGElement>(null);
-  const state = useRef({ angle: 0, speed: 0 });
-  const [hits, setHits] = useState(0);
-  const [burst, setBurst] = useState<{ x: number; y: number; id: number } | null>(null);
-
-  // A pendulum: gravity brings the bag back, the chain loses a little of the swing each time.
-  useLoop(ref, (dt) => {
-    const s = state.current;
-    s.speed += (-34 * Math.sin((s.angle * Math.PI) / 180) * 9 - s.speed * 0.9) * dt;
-    s.angle += s.speed * dt;
-    bag.current?.setAttribute("transform", `rotate(${s.angle.toFixed(2)} 200 0)`);
+  const ref = useRef<HTMLCanvasElement>(null);
+  const state = useRef({
+    angle: 0,
+    speed: 0,
+    squash: 0,
+    hits: 0,
+    last: { x: 0, t: 0 },
+    rings: [] as { x: number; y: number; age: number }[],
+    dust: [] as { x: number; y: number; vx: number; vy: number; age: number }[],
+    box: { x: 0, y: 0, w: 0, h: 0 },
   });
 
-  function hit(event: React.PointerEvent) {
-    const box = event.currentTarget.getBoundingClientRect();
-    const x = ((event.clientX - box.left) / box.width) * 400;
-    const y = ((event.clientY - box.top) / box.height) * 260;
-    // A punch from the left sends the bag right, and the other way round.
-    state.current.speed += (x < 200 ? -1 : 1) * 260;
-    setHits((count) => count + 1);
-    setBurst({ x, y, id: Date.now() });
+  useCanvas(ref, (context, width, height, dt) => {
+    const s = state.current;
+    const dark = night();
+    // A pendulum on a chain, with a little air resistance, and the squash springing back.
+    s.speed += (-9 * Math.sin(s.angle) - s.speed * 0.9) * dt;
+    s.angle += s.speed * dt;
+    s.squash *= Math.exp(-dt * 9);
+
+    const pivotX = width / 2;
+    const pivotY = height * 0.06;
+    const chain = height * 0.2;
+    const bagW = Math.min(width * 0.2, height * 0.28);
+    const bagH = height * 0.56;
+
+    // The beam it hangs from.
+    context.fillStyle = dark ? "#2b3644" : "#3d4651";
+    context.fillRect(pivotX - width * 0.22, pivotY - 6, width * 0.44, 8);
+
+    // Shadow on the floor, sliding with the swing.
+    const floor = height * 0.93;
+    context.save();
+    context.globalAlpha = dark ? 0.35 : 0.18;
+    context.fillStyle = "#000";
+    context.beginPath();
+    context.ellipse(pivotX + Math.sin(s.angle) * (chain + bagH) * 0.9, floor, bagW * 0.7, bagW * 0.12, 0, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+
+    context.save();
+    context.translate(pivotX, pivotY);
+    context.rotate(s.angle);
+
+    // Chains: four of them from the swivel to the rim of the bag.
+    context.strokeStyle = dark ? "#8e99a6" : "#6f7781";
+    context.lineWidth = 1.6;
+    context.setLineDash([3, 2.5]);
+    for (const k of [-1, -0.35, 0.35, 1]) {
+      context.beginPath();
+      context.moveTo(0, 10);
+      context.lineTo((k * bagW) / 2, chain);
+      context.stroke();
+    }
+    context.setLineDash([]);
+    context.beginPath();
+    context.moveTo(0, 0);
+    context.lineTo(0, 10);
+    context.lineWidth = 3;
+    context.stroke();
+    context.beginPath();
+    context.arc(0, 11, 4, 0, Math.PI * 2);
+    context.stroke();
+
+    // The bag: rounded leather, lit from the left, squashed sideways for a moment after a hit.
+    const w = bagW * (1 + s.squash * 0.18);
+    const h = bagH * (1 - s.squash * 0.06);
+    const top = chain;
+    const leather = context.createLinearGradient(-w / 2, 0, w / 2, 0);
+    leather.addColorStop(0, "#8f2a1c");
+    leather.addColorStop(0.28, "#c2412b");
+    leather.addColorStop(0.55, "#9b2e1f");
+    leather.addColorStop(1, "#4a120b");
+    context.fillStyle = leather;
+    context.beginPath();
+    context.roundRect(-w / 2, top, w, h, [w * 0.18, w * 0.18, w * 0.42, w * 0.42]);
+    context.fill();
+    // Bands at the top and the bottom, and a highlight down the lit side.
+    context.fillStyle = "rgb(0 0 0 / 0.35)";
+    context.fillRect(-w / 2, top + h * 0.08, w, h * 0.035);
+    context.fillRect(-w / 2, top + h * 0.86, w, h * 0.03);
+    const shine = context.createLinearGradient(-w / 2, 0, -w / 2 + w * 0.35, 0);
+    shine.addColorStop(0, "rgb(255 255 255 / 0)");
+    shine.addColorStop(0.5, "rgb(255 220 200 / 0.18)");
+    shine.addColorStop(1, "rgb(255 255 255 / 0)");
+    context.fillStyle = shine;
+    context.fillRect(-w / 2, top + h * 0.12, w * 0.35, h * 0.7);
+    // Stitching down the seam.
+    context.strokeStyle = "rgb(255 210 190 / 0.35)";
+    context.setLineDash([2, 4]);
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(w * 0.22, top + h * 0.13);
+    context.lineTo(w * 0.22, top + h * 0.84);
+    context.stroke();
+    context.setLineDash([]);
+    // His initials, worn into the leather.
+    context.fillStyle = "rgb(0 0 0 / 0.22)";
+    context.font = `800 ${Math.round(w * 0.32)}px "Barlow Condensed", sans-serif`;
+    context.textAlign = "center";
+    context.fillText("RK", 0, top + h * 0.5);
+    context.restore();
+
+    // Where the bag is on screen this frame, for the next hit.
+    s.box = { x: pivotX - w / 2 + Math.sin(s.angle) * (chain + bagH / 2), y: pivotY + chain, w, h: bagH };
+
+    // Impact rings and dust.
+    context.strokeStyle = dark ? "#ffd2b8" : "#ffffff";
+    s.rings = s.rings.filter((ring) => (ring.age += dt) < 0.45);
+    for (const ring of s.rings) {
+      context.globalAlpha = 1 - ring.age / 0.45;
+      context.lineWidth = 2.5;
+      context.beginPath();
+      context.arc(ring.x, ring.y, 6 + ring.age * 90, 0, Math.PI * 2);
+      context.stroke();
+    }
+    context.fillStyle = dark ? "#c9b8a8" : "#a89a8c";
+    s.dust = s.dust.filter((p) => (p.age += dt) < 0.9);
+    for (const p of s.dust) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 60 * dt;
+      context.globalAlpha = (1 - p.age / 0.9) * 0.7;
+      context.fillRect(p.x, p.y, 2, 2);
+    }
+    context.globalAlpha = 1;
+
+    // The count, once there is something to count.
+    if (s.hits > 0) {
+      context.fillStyle = dark ? "#ff8a5c" : "#d2481c";
+      context.font = `800 ${Math.round(height * 0.16)}px "Barlow Condensed", sans-serif`;
+      context.textAlign = "right";
+      context.fillText(String(s.hits), width * 0.92, height * 0.24);
+    }
+  });
+
+  function onPointerMove(event: React.PointerEvent) {
+    state.current.last = { x: event.clientX, t: performance.now() };
   }
 
+  function hit(event: React.PointerEvent) {
+    const s = state.current;
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - box.left;
+    const y = event.clientY - box.top;
+    // Only a punch that lands on the bag counts.
+    if (x < s.box.x - 20 || x > s.box.x + s.box.w + 20 || y < s.box.y || y > s.box.y + s.box.h) return;
+    const side = x < s.box.x + s.box.w / 2 ? 1 : -1;
+    // A fast swipe before the click is a harder punch.
+    const swipe = Math.min(1.6, Math.abs(event.clientX - s.last.x) / Math.max(16, performance.now() - s.last.t) / 1.5);
+    s.speed += side * (1.1 + swipe);
+    s.squash = 1;
+    s.hits++;
+    s.rings.push({ x, y, age: 0 });
+    for (let i = 0; i < 10; i++) s.dust.push({ x, y, vx: (Math.random() - 0.5) * 120 - side * 60, vy: -Math.random() * 80, age: 0 });
+  }
+
+  return <canvas ref={ref} className="h-full w-full cursor-pointer" onPointerMove={onPointerMove} onPointerDown={hit} aria-label="A heavy bag; click it to throw a punch" />;
+}
+
+// ---------- Outdoors: a valley to look into ----------
+
+// Ridges painted from far to near in the colours of the hour, a forest line in front, mist drifting through the
+// valley, and birds by day or fireflies by night. The view shifts a little as the pointer moves over it.
+function ridgeHeight(seed: number, x: number) {
   return (
-    <div ref={ref} className="relative h-full w-full select-none">
-      <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMin slice" className="h-full w-full cursor-pointer" onPointerDown={hit}>
-        {/* The ring behind it */}
-        <g stroke="var(--border)" strokeWidth="3">
-          <path d="M0 96h400M0 140h400M0 184h400" />
-        </g>
-        <path d="M36 70v190M364 70v190" stroke="var(--muted)" strokeWidth="9" strokeLinecap="round" opacity="0.5" />
-        <path d="M0 0h400" stroke="var(--text)" strokeWidth="10" />
-        <g ref={bag}>
-          <path d="M200 0v54M188 78 200 54l12 24" fill="none" stroke="var(--muted)" strokeWidth="3" strokeDasharray="5 4" />
-          <rect x="166" y="76" width="68" height="150" rx="22" fill="#b8321f" />
-          <rect x="166" y="76" width="68" height="150" rx="22" fill="url(#bag-shade)" />
-          <path d="M166 104h68M166 198h68" stroke="#7d1f12" strokeWidth="5" />
-          <path d="M184 150h32" stroke="#f4d9c8" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
-        </g>
-        <defs>
-          <linearGradient id="bag-shade" x1="0" x2="1">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.18" />
-            <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
-            <stop offset="1" stopColor="#000" stopOpacity="0.3" />
-          </linearGradient>
-        </defs>
-        {burst && (
-          <g key={burst.id} className="hit-burst" transform={`translate(${burst.x} ${burst.y})`} stroke="var(--glow)" strokeWidth="4" strokeLinecap="round">
-            <path d="M0-12v-14M0 12v14M-12 0h-14M12 0h14M-9-9l-10-10M9-9l10-10M-9 9l-10 10M9 9l10 10" />
-          </g>
-        )}
-      </svg>
-      {hits > 0 && <p className="display pointer-events-none absolute right-[18%] top-[14%] text-5xl text-primary">{hits}</p>}
-    </div>
+    Math.sin(x * 0.011 + seed * 1.7) * 0.5 +
+    Math.sin(x * 0.027 + seed * 3.1) * 0.28 +
+    Math.sin(x * 0.061 + seed * 5.3) * 0.14 +
+    Math.abs(Math.sin(x * 0.0045 + seed)) * 0.6
   );
 }
 
-// ---------- Forest: mushrooms to pick ----------
+function Outdoors() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const state = useRef({ look: 0, lookTarget: 0, clock: 0 });
 
-type Mushroom = { id: number; x: number; size: number; cap: string; picked?: boolean };
-const CAPS = ["#c8452a", "#a8672f", "#d9a441", "#8b5a3c"];
+  useCanvas(ref, (context, width, height, dt) => {
+    const s = state.current;
+    const dark = night();
+    s.clock += dt;
+    s.look += (s.lookTarget - s.look) * Math.min(1, dt * 3);
 
-function Forest() {
-  const [mushrooms, setMushrooms] = useState<Mushroom[]>([
-    { id: 1, x: 22, size: 1, cap: CAPS[0] },
-    { id: 2, x: 47, size: 0.8, cap: CAPS[1] },
-    { id: 3, x: 70, size: 1.15, cap: CAPS[2] },
-  ]);
-  const [basket, setBasket] = useState(0);
-  const next = useRef(4);
+    // Sky
+    const sky = context.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, dark ? "#071224" : "#7fb5dc");
+    sky.addColorStop(0.7, dark ? "#1b2c46" : "#f2d9b8");
+    context.fillStyle = sky;
+    context.fillRect(0, 0, width, height);
+    // Sun or moon, low over the ridges.
+    const glow = context.createRadialGradient(width * 0.7, height * 0.42, 0, width * 0.7, height * 0.42, height * 0.4);
+    glow.addColorStop(0, dark ? "rgb(220 235 255 / 0.35)" : "rgb(255 230 180 / 0.9)");
+    glow.addColorStop(1, "rgb(255 255 255 / 0)");
+    context.fillStyle = glow;
+    context.fillRect(0, 0, width, height);
+    context.fillStyle = dark ? "#eef4ff" : "#fff3d6";
+    context.beginPath();
+    context.arc(width * 0.7 - s.look * 4, height * 0.42, height * 0.07, 0, Math.PI * 2);
+    context.fill();
 
-  // The forest grows a new one a moment after each is picked, never in the same spot twice in a row.
-  function pick(id: number) {
-    setMushrooms((list) => list.map((m) => (m.id === id ? { ...m, picked: true } : m)));
-    setBasket((count) => count + 1);
-    window.setTimeout(() => {
-      const n = next.current++;
-      setMushrooms((list) => [
-        ...list.filter((m) => m.id !== id),
-        { id: n, x: 8 + ((n * 37) % 72), size: 0.75 + ((n * 13) % 5) / 10, cap: CAPS[n % CAPS.length] },
-      ]);
-    }, 900);
-  }
+    // Ridges, far to near: each one darker and closer, each one moving more with the pointer.
+    const layers = dark
+      ? ["#22344f", "#1a2a41", "#132134", "#0d1828"]
+      : ["#a9bdd0", "#7f9db8", "#5a7d97", "#3c5c71"];
+    layers.forEach((color, i) => {
+      const base = height * (0.5 + i * 0.1);
+      const rise = height * (0.22 - i * 0.03);
+      const shift = s.look * (8 + i * 14);
+      context.fillStyle = color;
+      context.beginPath();
+      context.moveTo(0, height);
+      for (let x = 0; x <= width; x += 4) context.lineTo(x, base - ridgeHeight(i + 2, x + shift + i * 300) * rise);
+      context.lineTo(width, height);
+      context.fill();
+      // Mist lying in the valley behind each ridge.
+      const mist = context.createLinearGradient(0, base - rise * 0.2, 0, base + height * 0.08);
+      mist.addColorStop(0, "rgb(255 255 255 / 0)");
+      mist.addColorStop(1, dark ? "rgb(120 150 190 / 0.12)" : "rgb(255 255 255 / 0.28)");
+      context.fillStyle = mist;
+      context.fillRect(0, base - rise * 0.2, width, height * 0.1 + rise * 0.2);
+    });
+
+    // A forest line in front: pines of different heights along the bottom.
+    const shift = s.look * 70;
+    context.fillStyle = dark ? "#060d17" : "#1f3d33";
+    context.beginPath();
+    context.moveTo(0, height);
+    for (let x = -40; x <= width + 40; x += 11) {
+      const px = x - (shift % 11);
+      const n = Math.sin((x + Math.floor(shift / 11) * 11) * 0.37) * 0.5 + Math.sin(x * 0.11) * 0.5;
+      const tree = height * (0.12 + (n + 1) * 0.06);
+      context.lineTo(px - 6, height * 0.97);
+      context.lineTo(px, height * 0.97 - tree);
+      context.lineTo(px + 6, height * 0.97);
+    }
+    context.lineTo(width, height);
+    context.fill();
+
+    // Mist drifting slowly across.
+    for (let k = 0; k < 3; k++) {
+      const x = ((s.clock * (8 + k * 5) + k * 260) % (width + 400)) - 200;
+      const band = context.createRadialGradient(x, height * (0.7 + k * 0.06), 0, x, height * (0.7 + k * 0.06), 160);
+      band.addColorStop(0, dark ? "rgb(150 175 210 / 0.12)" : "rgb(255 255 255 / 0.32)");
+      band.addColorStop(1, "rgb(255 255 255 / 0)");
+      context.fillStyle = band;
+      context.fillRect(x - 200, height * 0.5, 400, height * 0.5);
+    }
+
+    if (dark) {
+      // Fireflies over the trees.
+      for (let k = 0; k < 14; k++) {
+        const x = (k * 97 + Math.sin(s.clock * 0.5 + k) * 20) % width;
+        const y = height * 0.72 + Math.sin(s.clock * 0.8 + k * 1.7) * height * 0.08;
+        context.globalAlpha = 0.4 + 0.6 * Math.max(0, Math.sin(s.clock * 2 + k * 2.3));
+        context.fillStyle = "#ffe68a";
+        context.beginPath();
+        context.arc(x, y, 1.6, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.globalAlpha = 1;
+    } else {
+      // A pair of birds gliding.
+      context.strokeStyle = "#2b3a46";
+      context.lineWidth = 1.6;
+      for (let k = 0; k < 2; k++) {
+        const x = ((s.clock * 22 + k * 30) % (width + 120)) - 60;
+        const y = height * (0.24 + k * 0.05) + Math.sin(s.clock + k) * 4;
+        const flap = Math.sin(s.clock * 6 + k) * 3;
+        context.beginPath();
+        context.moveTo(x - 7, y - flap);
+        context.quadraticCurveTo(x - 3, y - 3, x, y);
+        context.quadraticCurveTo(x + 3, y - 3, x + 7, y - flap);
+        context.stroke();
+      }
+    }
+  });
 
   return (
-    <div className="relative h-full w-full select-none overflow-hidden">
-      <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" aria-hidden>
-        <g fill="var(--pine)" opacity="0.28">
-          <path d="m40 210 34-120 34 120ZM120 210l40-150 40 150ZM232 210l30-104 30 104ZM300 210l42-160 42 160Z" />
-        </g>
-        <g fill="var(--pine)" opacity="0.6">
-          <path d="M-10 226 30 96l40 130ZM78 226l30-96 30 96ZM170 226l38-128 38 128ZM262 226l28-90 28 90ZM336 226l36-118 36 118Z" />
-        </g>
-        <path d="M0 222q100-14 200-4t200-6v48H0Z" fill="var(--pine)" opacity="0.85" />
-      </svg>
-      {mushrooms.map((mushroom) => (
-        <button
-          key={mushroom.id}
-          type="button"
-          aria-label="Pick the mushroom"
-          disabled={mushroom.picked}
-          onClick={() => pick(mushroom.id)}
-          className={`mushroom absolute bottom-[9%] ${mushroom.picked ? "mushroom-picked" : ""}`}
-          style={{ left: `${mushroom.x}%`, "--size": mushroom.size } as React.CSSProperties}
-        >
-          <svg viewBox="0 0 40 44" className="w-11">
-            <path d="M15 22h10l2 16c0 3-2 5-7 5s-7-2-7-5Z" fill="#f1e6d2" />
-            <path d="M2 24C2 10 10 2 20 2s18 8 18 22c0 2-2 3-4 3H6c-2 0-4-1-4-3Z" fill={mushroom.cap} />
-            <path d="M11 13h.5M22 9h.5M29 17h.5M17 19h.5" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" opacity="0.75" />
-          </svg>
-        </button>
-      ))}
-      {basket > 0 && <p className="display pointer-events-none absolute right-[18%] top-[14%] text-5xl text-primary">{basket}</p>}
-    </div>
+    <canvas
+      ref={ref}
+      className="h-full w-full"
+      onPointerMove={(event) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        state.current.lookTarget = ((event.clientX - box.left) / box.width) * 2 - 1;
+      }}
+      onPointerLeave={() => (state.current.lookTarget = 0)}
+      aria-label="A valley of ridges and forest; move over it to look around"
+    />
   );
 }
 
@@ -425,10 +620,10 @@ function Ideas() {
   );
 }
 
-const SCENES = { travel: Globe, forest: Forest, ring: HeavyBag, spark: Ideas };
+const SCENES = { travel: Globe, forest: Outdoors, ring: HeavyBag, spark: Ideas };
 
 // What he does when he is not on a route. Each has a small scene of its own beside it, and every scene answers
-// the pointer: the globe turns, the bag takes a punch, mushrooms can be picked, ideas connect.
+// the pointer: the globe turns, the bag takes a punch, the valley shifts as you look, ideas connect.
 export function OffRoute() {
   return (
     <section className="mx-auto max-w-6xl px-4 pt-28 sm:px-8 sm:pt-36">
