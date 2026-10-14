@@ -26,12 +26,11 @@
   --fig-b: #c3ccd5;
   --sun-halo: rgb(255 214 150 / 0.55);
   /* The hero's mountains, far to near, and the valley air at their feet. */
-  --layer-1: #a3b4d2;
-  --layer-2: #6b7ba8;
-  --layer-3: #3f6670;
-  --layer-4: #2f5844;
-  --layer-5: #86ad55;
-  --layer-6: #6c9a43;
+  --layer-1: #a9bfd6;
+  --layer-2: #7c97b6;
+  --layer-3: #57799a;
+  --layer-4: #3b5e7b;
+  --layer-5: #2a4a64;
   --valley: #dce8f1;
   --ridge-1: #b4cbdb;
   --ridge-2: #86a5bd;
@@ -76,8 +75,7 @@
   --layer-2: #172b45;
   --layer-3: #10223a;
   --layer-4: #0c1a2c;
-  --layer-5: #0a1620;
-  --layer-6: #08121b;
+  --layer-5: #09141f;
   --valley: #1b3350;
   --ridge-1: #1d3650;
   --ridge-2: #162a40;

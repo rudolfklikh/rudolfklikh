@@ -6,7 +6,7 @@ const HEIGHT = 560;
 const DEPTH = HEIGHT + 400;
 
 // Far to near, as from a valley in the Tatras: a far jagged range on the left, one big rock massif on the right,
-// forested hills in front of them, and the meadow at the bottom. Each layer is lighter at its foot, where the
+// lower ridges in front of them with a little forest on the nearest ones. Each layer is lighter at its foot, where the
 // valley air sits between it and the next one.
 const layers = [
   range({
@@ -30,7 +30,7 @@ const layers = [
     ],
   }),
   range({
-    seed: 23, width: WIDTH, height: DEPTH, base: 420, rise: 170, forest: 5,
+    seed: 23, width: WIDTH, height: DEPTH, base: 420, rise: 170, rugged: 0.15,
     peaks: [
       { at: 0.08, height: 0.55, width: 0.3 },
       { at: 0.28, height: 0.45, width: 0.3 },
@@ -39,27 +39,21 @@ const layers = [
       { at: 0.92, height: 0.6, width: 0.3 },
     ],
   }),
+  // A little forest on the near ridges.
   range({
-    seed: 37, width: WIDTH, height: DEPTH, base: 480, rise: 120, forest: 7,
+    seed: 37, width: WIDTH, height: DEPTH, base: 490, rise: 120, forest: 6,
     peaks: [
       { at: 0.15, height: 0.6, width: 0.4 },
       { at: 0.45, height: 0.4, width: 0.4 },
       { at: 0.78, height: 0.75, width: 0.45, lean: 0.2 },
     ],
   }),
+  // The nearest ridge stands in front of the rock he sits on too, so the rock rises out of the forest.
   range({
-    seed: 52, width: WIDTH, height: DEPTH, base: 540, rise: 70, step: 6,
-    peaks: [
-      { at: 0.3, height: 0.7, width: 0.7, lean: -0.3 },
-      { at: 0.85, height: 0.5, width: 0.6 },
-    ],
-  }),
-  // The grass right in front, in front of the rock he sits on too, so the rock grows out of the meadow.
-  range({
-    seed: 61, width: WIDTH, height: DEPTH, base: 600, rise: 140, step: 6,
+    seed: 61, width: WIDTH, height: DEPTH, base: 610, rise: 140, forest: 7,
     peaks: [
       { at: 0.8, height: 0.85, width: 0.9 },
-      { at: 0.2, height: 0.25, width: 0.5 },
+      { at: 0.2, height: 0.3, width: 0.5 },
     ],
   }),
 ];
@@ -70,8 +64,9 @@ const clouds = [
   { top: "13%", scale: 0.55, duration: 190, delay: -30 },
 ];
 
-// The colour a layer fades to at its foot: valley air behind the meadow, a little shade on the meadow itself.
-const foot = (i: number) => (i < 4 ? `color-mix(in srgb, var(--layer-${i + 1}) 62%, var(--valley))` : `color-mix(in srgb, var(--layer-${i + 1}) 92%, #000)`);
+// The colour a layer fades to at its foot: the valley air between it and the next ridge. The nearest one has
+// nothing in front of it and stays solid.
+const foot = (i: number) => (i < 4 ? `color-mix(in srgb, var(--layer-${i + 1}) 62%, var(--valley))` : `var(--layer-${i + 1})`);
 
 function Ridges({ from, to }: { from: number; to: number }) {
   return (
@@ -169,9 +164,9 @@ export function HeroScene({ title, copy = false, children }: { title: React.Reac
       <div className="hero-title absolute inset-x-0 bottom-[calc(var(--foot)+27%)]">
         <div className="title-rise mx-auto max-w-6xl px-4 sm:px-8">{title}</div>
       </div>
-      <Ridges from={2} to={5} />
+      <Ridges from={2} to={4} />
       <div className="absolute inset-x-0 bottom-[var(--foot)] top-0">{children}</div>
-      <Ridges from={5} to={6} />
+      <Ridges from={4} to={5} />
       {/* No ground line: the mountains stand in mist that thickens into the page below. */}
       <div aria-hidden className="hero-fog absolute inset-x-0 bottom-0 h-[calc(var(--foot)+33%)]" />
     </div>
