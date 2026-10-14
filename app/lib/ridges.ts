@@ -30,12 +30,17 @@ type RidgeOptions = {
   peaks: number;
   // Peaks higher than this share of `rise` get a snow cap; 1 or more means no snow.
   snowline?: number;
+  // One massif standing above the rest: where its centre is (share of the width), how wide it is (share of the
+  // width) and how much it lifts the ridge there (share of `rise`).
+  massif?: { at: number; span: number; lift: number };
+  // Let the ridge come down to its base at both ends, so it can stand free without anything around it.
+  taper?: boolean;
 };
 
 // A ridge line built the way real ones look from afar: a few main summits and saddles at uneven spacing and
 // heights, then midpoint displacement between them, each level adding smaller, rougher detail. The result has
 // asymmetric flanks, shoulders and rocky steps, never the smooth curve of a chart.
-export function ridge({ seed, width, height, base, rise, peaks, snowline = 2 }: RidgeOptions): Ridge {
+export function ridge({ seed, width, height, base, rise, peaks, snowline = 2, massif, taper }: RidgeOptions): Ridge {
   const random = seeded(seed);
   // Anchors: summit, saddle, summit... across the width, jittered in place and height.
   const anchors: [number, number][] = [];
@@ -43,7 +48,9 @@ export function ridge({ seed, width, height, base, rise, peaks, snowline = 2 }: 
   for (let i = 0; i <= count; i++) {
     const x = (i / count) * width + (i > 0 && i < count ? (random() - 0.5) * (width / count) * 0.7 : 0);
     const summit = i % 2 === 1;
-    const level = summit ? 0.5 + random() * 0.5 : 0.08 + random() * 0.3;
+    let level = summit ? 0.5 + random() * 0.5 : 0.08 + random() * 0.3;
+    if (massif) level += massif.lift * Math.exp(-(((x / width - massif.at) / massif.span) ** 2) * 3);
+    if (taper) level *= Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, x / width))), 0.7);
     anchors.push([x, base - level * rise]);
   }
   // Midpoint displacement: split every segment, nudge the middle up or down, halve the nudge, repeat.
@@ -60,7 +67,11 @@ export function ridge({ seed, width, height, base, rise, peaks, snowline = 2 }: 
     line = next;
     amplitude *= 0.52;
   }
-  const points = line.map(([x, y]) => [x, Math.min(base + rise * 0.1, y)] as [number, number]);
+  const points = line.map(([x, y]) => {
+    // Tapered ends run down to the base exactly, whatever the detail added on the way.
+    const end = taper ? Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, x / width))), 0.35) : 1;
+    return [x, Math.min(base + rise * 0.1, base - (base - y) * end)] as [number, number];
+  });
   const round = (n: number) => Math.round(n * 10) / 10;
   const body = `M0,${height} L${points.map(([x, y]) => `${round(x)},${round(y)}`).join(" L")} L${width},${height} Z`;
 

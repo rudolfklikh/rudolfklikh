@@ -137,7 +137,7 @@ export function Ascent() {
   return (
     <section id="ascent" ref={sectionRef} className="relative" style={{ height: `calc(${LAST * 190 + 100}vh + ${EXIT}px)` }}>
       {/* Scrolls away with the page above, so the stage has no upper edge when it arrives. */}
-      <div aria-hidden className="ascent-top pointer-events-none absolute inset-x-0 top-0 z-10 h-56" />
+      <div aria-hidden className="ascent-top pointer-events-none absolute inset-x-0 top-0 z-10 h-24" />
       <div className="ascent-sky sticky top-0 h-dvh overflow-hidden">
         <div aria-hidden className="dusk absolute inset-0" />
         <div className="ascent-view">

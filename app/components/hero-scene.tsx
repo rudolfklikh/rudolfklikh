@@ -5,10 +5,11 @@ const HEIGHT = 560;
 
 // Far to near. The nearer a layer, the darker it is.
 const layers = [
-  { shape: ridge({ seed: 4, width: WIDTH, height: HEIGHT, base: 300, rise: 250, peaks: 5, snowline: 0.62 }) },
-  { shape: ridge({ seed: 19, width: WIDTH, height: HEIGHT, base: 370, rise: 230, peaks: 6, snowline: 0.74 }) },
-  { shape: ridge({ seed: 33, width: WIDTH, height: HEIGHT, base: 440, rise: 190, peaks: 8, snowline: 0.9 }) },
-  { shape: ridge({ seed: 52, width: WIDTH, height: HEIGHT, base: 500, rise: 130, peaks: 10 }) },
+  // One snowy massif at the back, right of centre; everything in front of it is rock and forest, no snow.
+  { shape: ridge({ seed: 4, width: WIDTH, height: HEIGHT, base: 330, rise: 190, peaks: 5, snowline: 1.2, massif: { at: 0.64, span: 0.2, lift: 0.75 } }) },
+  { shape: ridge({ seed: 19, width: WIDTH, height: HEIGHT, base: 390, rise: 160, peaks: 6 }) },
+  { shape: ridge({ seed: 33, width: WIDTH, height: HEIGHT, base: 450, rise: 140, peaks: 8 }) },
+  { shape: ridge({ seed: 52, width: WIDTH, height: HEIGHT, base: 505, rise: 110, peaks: 10 }) },
 ];
 
 const clouds = [
@@ -108,7 +109,7 @@ export function HeroScene({ title, copy = false, children }: { title: React.Reac
         ]}
       />
       <Ridges from={0} to={2} />
-      <div className="hero-title absolute inset-x-0 bottom-[calc(var(--foot)+37%)]">
+      <div className="hero-title absolute inset-x-0 bottom-[calc(var(--foot)+27%)]">
         <div className="title-rise mx-auto max-w-6xl px-4 sm:px-8">{title}</div>
       </div>
       <Ridges from={2} to={4} />

@@ -20,7 +20,6 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <TripLog />
       <Ascent />
       <Rules />
       <Gear />
@@ -32,22 +31,16 @@ function Hero() {
   return (
     <section className="relative flex min-h-[max(100svh,48rem)] flex-col justify-end">
       <HeroScene
+        copy
         title={
           <div>
             <h1 className="display whitespace-nowrap text-[clamp(2.75rem,10vw,8rem)]">Rudolf Klikh</h1>
-            <p className="mt-2 text-lg font-semibold tracking-wide text-muted sm:mt-3 sm:text-xl">Software Engineer</p>
+            <p className="hero-role mt-1 sm:mt-2">Software Engineer</p>
             <div className="pointer-events-auto mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
               <a href="#ascent" className="hero-button hero-button-main">
                 My Way
-                <span aria-hidden className="hero-button-arrow">
-                  ↓
-                </span>
               </a>
               <a href="#contact" className="hero-button hero-button-alt">
-                <svg viewBox="0 0 24 24" className="size-[1.1rem]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <rect x="3" y="5" width="18" height="14" rx="2.5" />
-                  <path d="m4 7 8 6 8-6" />
-                </svg>
                 Get in Touch
               </a>
             </div>
@@ -56,6 +49,7 @@ function Hero() {
       >
         <HeroClimber className="absolute -bottom-[6%] right-0 w-[56vw] max-w-[21rem] sm:right-[1%] sm:w-[40vw] sm:max-w-[33rem]" />
       </HeroScene>
+      <TripLog />
     </section>
   );
 }
@@ -69,16 +63,17 @@ function SectionHeading({ title, intro }: { title: string; intro?: string }) {
   );
 }
 
+// The numbers, standing in the mist at the foot of the hero: each one big, with what it counts beside it.
 function TripLog() {
   return (
-    <section aria-label="Trip log" className="mx-auto max-w-6xl px-4 pb-24 pt-16 sm:px-8 sm:pb-32">
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+    <section aria-label="In numbers" className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-10 sm:px-8 sm:pb-14">
+      <dl className="grid grid-cols-2 gap-x-8 gap-y-6 lg:grid-cols-4">
         {tripLog.map((entry) => (
-          <div key={entry.label} className="border-t-2 border-text pt-4">
-            <dd className="display text-6xl text-primary sm:text-7xl">
+          <div key={entry.label} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+            <dd className="display shrink-0 text-[2.75rem] leading-none sm:text-6xl">
               <CountUp to={entry.value} suffix={entry.suffix} />
             </dd>
-            <dt className="mt-2 max-w-[15rem] text-sm font-medium leading-snug text-muted sm:text-base">{entry.label}</dt>
+            <dt className="max-w-[11rem] text-sm leading-snug text-muted">{entry.label}</dt>
           </div>
         ))}
       </dl>

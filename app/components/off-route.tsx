@@ -424,16 +424,20 @@ function HeavyBag() {
 
 // The same flat ridges as the hero, in the colours of the hour, a line of pines, a tent and a fire burning in front
 // of it. Click the fire to throw on another log; move over the scene and the ridges shift, far ones least.
+// The valley as a cut-out on the page: no sky behind it, every ridge tapering down to one ground line, so the
+// scene ends in its own outline instead of fading into a patch. Only the big one at the back holds snow.
+const GROUND = 212;
 const VALLEY = [
-  ridge({ seed: 61, width: 520, height: 260, base: 120, rise: 70, peaks: 3, snowline: 0.62 }),
-  ridge({ seed: 74, width: 520, height: 260, base: 150, rise: 60, peaks: 4, snowline: 0.9 }),
-  ridge({ seed: 88, width: 520, height: 260, base: 178, rise: 46, peaks: 5 }),
+  { x: 30, shape: ridge({ seed: 61, width: 340, height: GROUND, base: GROUND, rise: 130, peaks: 3, snowline: 0.75, massif: { at: 0.55, span: 0.3, lift: 0.4 }, taper: true }) },
+  { x: 10, shape: ridge({ seed: 74, width: 250, height: GROUND, base: GROUND, rise: 88, peaks: 3, taper: true }) },
+  { x: 190, shape: ridge({ seed: 88, width: 200, height: GROUND, base: GROUND, rise: 62, peaks: 4, taper: true }) },
 ];
-// Pines along the forest line: x, height, and how far back they stand (0 front, 1 back).
-const PINES = Array.from({ length: 34 }, (_, i) => {
-  const x = -60 + i * 16 + ((i * 37) % 9);
+// Pines along the forest line, tallest in the middle and shrinking towards both ends: x, height, row (0 front, 1 back).
+const PINES = Array.from({ length: 21 }, (_, i) => {
+  const x = 40 + i * 16 + ((i * 37) % 9);
+  const fall = Math.sin((Math.PI * (x - 24)) / 352) ** 0.6;
   const back = i % 2;
-  return { x, h: 30 + ((i * 53) % 22) - back * 8, back };
+  return { x, h: (26 + ((i * 53) % 18) - back * 6) * fall, back };
 });
 
 function Pine({ x, h, y }: { x: number; h: number; y: number }) {
@@ -458,24 +462,18 @@ function Outdoors() {
     <svg
       ref={ref}
       viewBox="0 0 400 260"
-      preserveAspectRatio="xMidYMid slice"
-      className="camp h-full w-full"
+      className="camp h-full w-full overflow-visible"
       onPointerMove={look}
       onPointerLeave={() => ref.current?.style.setProperty("--look", "0")}
       role="img"
       aria-label="A tent and a campfire at the edge of a forest, under the mountains"
     >
       <defs>
-        <linearGradient id="camp-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style={{ stopColor: "var(--sky-top)" }} />
-          <stop offset="0.75" style={{ stopColor: "var(--sky-bottom)" }} />
-        </linearGradient>
         <radialGradient id="camp-glow">
           <stop offset="0" stopColor="#ffb35c" stopOpacity="0.55" />
           <stop offset="1" stopColor="#ffb35c" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width="400" height="260" fill="url(#camp-sky)" />
       <g className="camp-stars" fill="#fff">
         {[
           [40, 30], [92, 18], [150, 42], [210, 14], [262, 34], [330, 22], [372, 48], [118, 64], [300, 70],
@@ -487,10 +485,10 @@ function Outdoors() {
 
       {VALLEY.map((layer, i) => (
         <g key={i} className="camp-layer" style={{ "--depth": 4 + i * 6 } as React.CSSProperties}>
-          <g transform="translate(-60 0)">
-            <path d={layer.body} className={`ridge-${i + 1}`} />
-            {layer.snow.map((d) => (
-              <path key={d} d={d} className="ridge-snow" opacity={0.9 - i * 0.2} />
+          <g transform={`translate(${layer.x} 0)`}>
+            <path d={layer.shape.body} className={`ridge-${i + 1}`} />
+            {layer.shape.snow.map((d) => (
+              <path key={d} d={d} className="ridge-snow" />
             ))}
           </g>
         </g>
@@ -498,27 +496,26 @@ function Outdoors() {
 
       {/* The forest line, two rows deep */}
       <g className="camp-layer" style={{ "--depth": 22 } as React.CSSProperties}>
-        <g className="ridge-4" opacity="0.75">
+        <g className="camp-pines-back">
           {PINES.filter((p) => p.back).map((p) => (
-            <Pine key={p.x} x={p.x} h={p.h} y={204} />
+            <Pine key={p.x} x={p.x} h={p.h} y={GROUND - 2} />
           ))}
         </g>
-        <path d="M-60 200Q100 192 200 198T460 196V260H-60Z" className="ridge-4" />
         <g className="ridge-4">
           {PINES.filter((p) => !p.back).map((p) => (
-            <Pine key={p.x} x={p.x} h={p.h} y={212} />
+            <Pine key={p.x} x={p.x} h={p.h} y={GROUND + 4} />
           ))}
         </g>
       </g>
 
       {/* The meadow in front, the tent and the fire */}
       <g className="camp-layer" style={{ "--depth": 34 } as React.CSSProperties}>
-        <path d="M-60 222Q120 208 220 216T460 214V260H-60Z" className="camp-meadow" />
-        <ellipse cx="236" cy="236" rx={60 + logs * 6} ry={16 + logs * 1.5} fill="url(#camp-glow)" className="camp-firelight" />
-        <path d="M120 236 158 184 196 236Z" className="camp-tent" />
-        <path d="M158 184 164 236H150Z" className="camp-tent-door" />
-        <path d="M158 184 196 236" className="camp-tent-edge" />
-        <g transform="translate(236 238)" onClick={() => setLogs((n) => Math.min(n + 1, 4))} className="camp-fire" style={{ "--fire": 1 + logs * 0.18 } as React.CSSProperties}>
+        <path d="M4 214C110 204 290 204 396 214C300 256 100 256 4 214Z" className="camp-meadow" />
+        <ellipse cx="236" cy="234" rx={40 + logs * 5} ry={9 + logs * 1.2} fill="url(#camp-glow)" className="camp-firelight" />
+        <path d="M122 234 158 186 194 234Z" className="camp-tent" />
+        <path d="M158 186 164 234H151Z" className="camp-tent-door" />
+        <path d="M158 186 194 234" className="camp-tent-edge" />
+        <g transform="translate(236 236)" onClick={() => setLogs((n) => Math.min(n + 1, 4))} className="camp-fire" style={{ "--fire": 1 + logs * 0.18 } as React.CSSProperties}>
           <rect x="-24" y="-18" width="48" height="26" fill="transparent" />
           <path d="M-11-1 9-6M-9-6 11-1" className="camp-logs" />
           <g className="camp-flames">
@@ -637,7 +634,7 @@ export function OffRoute() {
           const Scene = SCENES[item.art];
           return (
             <li key={item.title} className="grid items-center gap-x-14 gap-y-4 lg:grid-cols-2">
-              <div className={`off-scene h-72 sm:h-80 ${i % 2 ? "lg:order-2" : ""}`}>
+              <div className={`h-72 sm:h-80 ${item.art === "forest" ? "" : "off-scene"} ${i % 2 ? "lg:order-2" : ""}`}>
                 <Scene />
               </div>
               <div>
