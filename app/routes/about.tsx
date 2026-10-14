@@ -4,6 +4,7 @@ import type { Route } from "./+types/about";
 import { HeroScene } from "~/components/hero-scene";
 import { PeakMark } from "~/components/logo";
 import { OffRoute } from "~/components/off-route";
+import { Wave } from "~/components/wave";
 import { pageMeta } from "~/lib/meta";
 import { about, site } from "~/lib/site";
 
@@ -20,6 +21,7 @@ export default function About() {
     <>
       <section className="relative h-[max(100svh,48rem)]">
         <HeroScene
+          foot="4%"
           title={
             <h1 className="display text-[clamp(2.5rem,8vw,6.5rem)]">
               The climber
@@ -28,10 +30,11 @@ export default function About() {
             </h1>
           }
         />
+        <Wave className="absolute inset-x-0 bottom-0 z-20 dark:hidden" />
       </section>
 
-      {/* The pass is as tall as the story beside it. */}
-      <section className="relative mx-auto -mt-28 grid max-w-6xl gap-x-14 gap-y-12 px-4 sm:-mt-40 sm:px-8 lg:grid-cols-2">
+      {/* The pass is as tall as the story beside it. At night the hero ends in mist, and the pass rises into it. */}
+      <section className="relative mx-auto grid max-w-6xl gap-x-14 gap-y-12 px-4 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-2 dark:-mt-28 sm:dark:-mt-40">
         <Pass />
         <div className="space-y-6 text-lg leading-relaxed">
           {about.story.map((paragraph, i) => (

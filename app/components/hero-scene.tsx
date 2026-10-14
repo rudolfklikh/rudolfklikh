@@ -117,10 +117,11 @@ function Flock({ className, birds }: { className: string; birds: [number, number
 // `copy` says that text stands in the mist at the foot of the scene: on phones, where that text is tall, the
 // mountains then stand higher to leave it room (--foot in app.css).
 // The scene has no lower edge: it ends in mist of the page colour, so whatever follows grows out of it.
-export function HeroScene({ title, copy = false, children }: { title: React.ReactNode; copy?: boolean; children?: React.ReactNode }) {
+// `foot` overrides how much room is left below the mountains, for a hero with nothing standing at its foot.
+export function HeroScene({ title, copy = false, foot, children }: { title: React.ReactNode; copy?: boolean; foot?: string; children?: React.ReactNode }) {
 
   return (
-    <div className={`hero-sky pointer-events-none absolute inset-0 overflow-hidden ${copy ? "hero-sky-copy" : ""}`}>
+    <div className={`hero-sky pointer-events-none absolute inset-0 overflow-hidden ${copy ? "hero-sky-copy" : ""}`} style={foot ? ({ "--foot": foot } as React.CSSProperties) : undefined}>
       <div aria-hidden className="hero-veil absolute inset-0 z-20" />
       <div aria-hidden className="hero-stars absolute inset-0" />
       <div aria-hidden className="hero-stars hero-stars-b absolute inset-0" />

@@ -492,11 +492,11 @@ body {
 /* The sky reaches the haze at the horizon of the 3D view: a quarter down while the view is the upper half
    of the stage, nearly half-way once it fills it. */
 .ascent-sky {
-  background: linear-gradient(to bottom, var(--bg) 0%, color-mix(in srgb, var(--sky-top) 70%, var(--haze)) 16%, var(--haze) 34%, var(--haze) 100%);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 55%, var(--sky-top)) 0%, color-mix(in srgb, var(--sky-top) 70%, var(--haze)) 16%, var(--haze) 34%, var(--haze) 100%);
 }
 @media (min-width: 64rem) {
   .ascent-sky {
-    background: linear-gradient(to bottom, var(--bg) 0%, color-mix(in srgb, var(--sky-top) 75%, var(--haze)) 16%, var(--haze) 55%, var(--haze) 100%);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 55%, var(--sky-top)) 0%, color-mix(in srgb, var(--sky-top) 75%, var(--haze)) 16%, var(--haze) 55%, var(--haze) 100%);
   }
 }
 
