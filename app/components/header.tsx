@@ -5,7 +5,6 @@ import { ThemeToggle } from "./theme-toggle";
 const nav = [
   { to: "/#ascent", label: "Ascent" },
   { to: "/#gear", label: "Gear" },
-  { to: "/#training", label: "Waymarks" },
   { to: "/about", label: "About" },
   { to: "#contact", label: "Contact" },
 ];

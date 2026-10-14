@@ -1,4 +1,4 @@
-import { about, camps, gear, rules, site, tripLog, waymarks } from "./site";
+import { about, camps, gear, rules, site, tripLog } from "./site";
 import { currentTheme, setTheme } from "./theme";
 
 // A small shell for the terminal (app/components/terminal.tsx). The site is its file system: folders are
@@ -75,10 +75,6 @@ const root: Dir = {
     gear: {
       route: "/#gear",
       entries: Object.fromEntries(gear.map((group) => [`${slug(group.title)}.txt`, file(group.blurb, "", ...group.items.map((item) => `- ${item}`))])),
-    },
-    waymarks: {
-      route: "/#training",
-      entries: Object.fromEntries(waymarks.map((mark) => [`${slug(mark.title)}.md`, file(mark.title, mark.text)])),
     },
     about: {
       route: "/about",

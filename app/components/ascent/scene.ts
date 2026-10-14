@@ -612,7 +612,9 @@ export async function createAscentScene({ canvas, pins, reducedMotion }: Options
     const wanted = lengthAt(trailAt(progress));
     if (walkedNow < 0 || reducedMotion) walkedNow = wanted;
     const gap = wanted - walkedNow;
-    walkedNow += Math.sign(gap) * Math.min(Math.abs(gap), Math.min(WALK, Math.abs(gap) * 2.5 + 0.15) * dt);
+    // Close by he walks; with a whole camp to cover he hurries, and he slows down again as he arrives.
+    const pace = Math.min(Math.max(WALK, Math.abs(gap) * 0.9), 7);
+    walkedNow += Math.sign(gap) * Math.min(Math.abs(gap), Math.min(pace, Math.abs(gap) * 2.5 + 0.15) * dt);
     const t = paramAt(walkedNow);
     trailPoint(t, here);
     const moving = Math.abs(gap) > 0.02;

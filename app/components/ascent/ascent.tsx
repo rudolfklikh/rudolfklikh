@@ -35,9 +35,15 @@ export function Ascent() {
       setActive(Math.round(progress * LAST));
     }
 
-    // Building the mountain is heavy, so it waits until the section is within a screen of the window:
-    // the hero above it has the machine to itself while it is on show.
-    const start = () =>
+    // Building the mountain is heavy but done in small slices, so it starts in the background soon after the page
+    // has loaded, and is ready long before anyone scrolls down to it. Getting close starts it at once.
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      return load();
+    };
+    const load = () =>
       import("./scene")
       .then(({ createAscentScene }) =>
         createAscentScene({
@@ -61,9 +67,13 @@ export function Ascent() {
         near.disconnect();
         void start();
       },
-      { rootMargin: "100% 0px" },
+      { rootMargin: "200% 0px" },
     );
     near.observe(section);
+    const early = window.setTimeout(() => {
+      if ("requestIdleCallback" in window) window.requestIdleCallback(() => void start(), { timeout: 2000 });
+      else void start();
+    }, 1800);
 
     // The scene only renders while the section is on screen.
     const observer = new IntersectionObserver(([entry]) => {
@@ -102,6 +112,7 @@ export function Ascent() {
     return () => {
       cancelled = true;
       near.disconnect();
+      window.clearTimeout(early);
       observer.disconnect();
       window.removeEventListener(CLIMB_TO, onClimb);
       window.removeEventListener("scroll", measure);

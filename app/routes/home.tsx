@@ -5,7 +5,6 @@ import { GearMap } from "~/components/gear-map";
 import { HeroClimber } from "~/components/hero-climber";
 import { HeroScene } from "~/components/hero-scene";
 import { Reveal } from "~/components/reveal";
-import { Waymarks } from "~/components/waymarks";
 import { pageMeta } from "~/lib/meta";
 import { rules, site, tripLog } from "~/lib/site";
 
@@ -25,7 +24,6 @@ export default function Home() {
       <Ascent />
       <Rules />
       <Gear />
-      <Training />
     </>
   );
 }
@@ -36,36 +34,32 @@ function Hero() {
       <HeroScene
         copy
         title={
-          <h1 className="display text-[clamp(3.25rem,13vw,8rem)]">
-            Rudolf
-            <br />
-            Klikh
-          </h1>
+          <h1 className="display whitespace-nowrap text-[clamp(2.75rem,10vw,8rem)]">Rudolf Klikh</h1>
         }
       >
         <HeroClimber className="absolute -bottom-[6%] right-0 w-[56vw] max-w-[21rem] sm:right-[1%] sm:w-[40vw] sm:max-w-[33rem]" />
       </HeroScene>
       {/* The copy stands in the mist at the foot of the mountains, and the page goes on from there. */}
-      <div className="hero-copy relative z-10 mx-auto grid w-full max-w-6xl gap-x-12 gap-y-5 px-4 pb-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+      <div className="hero-copy relative z-10 mx-auto grid w-full max-w-6xl gap-x-16 gap-y-6 px-4 pb-8 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+        <p className="animate-float-in max-w-xl text-2xl font-extrabold leading-tight sm:text-[2rem]">
+          Software engineer. I build front-ends that stay fast when the load gets serious.
+        </p>
         <div className="animate-float-in">
-          <p className="max-w-2xl text-xl font-bold leading-snug sm:text-2xl">Software engineer. I build front-ends that stay fast when the load gets serious.</p>
-          <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+          <p className="max-w-md leading-relaxed text-muted">
             Seven years on products for a bank, a public safety company and big enterprise teams. I care how fast it runs,
             how it is put together, and whether the next person can work in it.
           </p>
-        </div>
-        <div className="animate-float-in flex flex-wrap items-center gap-x-7 gap-y-4">
-          <a
-            href="#ascent"
-            className="inline-flex h-13 items-center gap-3 rounded-full bg-text px-7 py-3.5 font-mono text-sm font-bold uppercase tracking-wider text-bg shadow-card transition-transform duration-300 ease-spring hover:-translate-y-1"
-          >
-            Start the climb
-            <span className="animate-bob">↓</span>
-          </a>
-          <a href="#contact" className="group font-mono text-sm font-bold uppercase tracking-wider">
-            Get in touch{" "}
-            <span className="inline-block transition-transform duration-300 ease-spring group-hover:translate-x-1.5">→</span>
-          </a>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <a href="#ascent" className="hero-button hero-button-main group">
+              See the climb
+              <span aria-hidden className="hero-button-arrow">
+                ↓
+              </span>
+            </a>
+            <a href="#contact" className="hero-button">
+              Get in touch
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -129,18 +123,6 @@ function Gear() {
         />
       </div>
       <GearMap />
-    </section>
-  );
-}
-
-function Training() {
-  return (
-    <section id="training" className="mx-auto max-w-6xl px-4 pt-10 sm:px-8 sm:pt-14">
-      <SectionHeading
-        title="Waymarks"
-        intro="The things that changed how I work, roughly in the order they happened."
-      />
-      <Waymarks />
     </section>
   );
 }

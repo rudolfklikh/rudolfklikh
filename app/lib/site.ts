@@ -172,15 +172,6 @@ export const rules: { title: string; text: string }[] = [
   },
 ];
 
-// What the route has taught so far, lowest first: the line in the Waymarks section climbs through these.
-export const waymarks: { title: string; text: string }[] = [
-  { title: "Algorithms", text: "Computer science in Łódź, and the habit of counting what a loop costs." },
-  { title: "An ecosystem", text: "Shared libraries and a design system several apps stand on." },
-  { title: "Full stack", text: "API contracts and live data, from the query to the pixel." },
-  { title: "Cloud", text: "AWS, Docker, Kubernetes and pipelines that ship on their own." },
-  { title: "Hackathon", text: "First place among 2,100 people and nearly 500 projects." },
-];
-
 // The About page.
 export const about = {
   story: [

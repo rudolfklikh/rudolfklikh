@@ -357,6 +357,38 @@ body {
 .title-rise { animation-delay: 0.35s; }
 .hero-copy > .animate-float-in { animation-delay: 0.7s; }
 
+/* ---------- Hero buttons ---------- */
+
+.hero-button {
+  display: inline-flex;
+  height: 3rem;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 999px;
+  padding: 0 1.4rem;
+  font-weight: 700;
+  border: 1.5px solid color-mix(in srgb, var(--text) 28%, transparent);
+  transition: transform 0.3s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease;
+}
+.hero-button:hover { transform: translateY(-2px); border-color: var(--text); }
+.hero-button-main {
+  padding-right: 0.4rem;
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+.hero-button-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  background: var(--glow);
+  color: #fff;
+  transition: transform 0.4s var(--ease-spring);
+}
+.hero-button-main:hover .hero-button-arrow { transform: translateY(3px); }
+
 /* ---------- Ridges ---------- */
 
 .ridge-1 { fill: var(--ridge-1); }
@@ -550,47 +582,6 @@ body {
 .peak[data-hot="true"] .peak-title { color: var(--primary); }
 .peak[data-hot="true"] .peak-chip { border-color: var(--glow); }
 .peak[data-hot="true"] .peak-chip-main { background: var(--glow); border-color: var(--glow); color: #fff; }
-
-/* ---------- Waymarks ----------
-   One rising line with a course at each waypoint. --drawn (0 to 1) is how much of the line the page has
-   scrolled into view; it is written by components/waymarks.tsx. */
-
-.waymarks-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--drawn, 0));
-}
-.waymarks-rail { transform: scaleY(var(--drawn, 0)); }
-
-.waymark {
-  opacity: 0.35;
-  transition: opacity 0.6s ease;
-}
-.waymark[data-reached="true"] { opacity: 1; }
-.waymark-dot {
-  width: 16px;
-  height: 16px;
-  border-radius: 999px;
-  border: 3px solid var(--border);
-  background: var(--bg);
-  transition: border-color 0.4s ease, background-color 0.4s ease, box-shadow 0.4s ease, scale 0.5s var(--ease-spring);
-}
-.waymark[data-reached="true"] .waymark-dot {
-  border-color: var(--glow);
-  background: var(--glow);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--glow) 22%, transparent);
-  scale: 1.15;
-}
-/* On wide screens each waymark stands over its place on the line, and its dot sits on the line itself. */
-@media (min-width: 80rem) {
-  .waymark {
-    left: var(--x);
-    bottom: calc(var(--y) + 2.25rem);
-  }
-  .waymark-dot {
-    bottom: calc(-2.25rem - 8px);
-    translate: -50% 0;
-  }
-}
 
 /* ---------- About ---------- */
 
