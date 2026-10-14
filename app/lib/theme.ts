@@ -13,11 +13,10 @@ const LAPSE = 3400;
 export const currentTheme = (): Theme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
 // Switches day and night and remembers the choice. The switch is a time-lapse: the sky wheel carries the sun
-// down and the moon up (or the other way), the colours cross-fade, clouds and birds race across the sky, the wolf
-// comes or goes, and the 3D mountain follows the attribute on <html>.
+// down and the moon up (or the other way), the colours cross-fade, clouds and birds race across the sky, and the 3D mountain follows the attribute on <html>.
 // The colours are not animated one by one (that made the browser restyle and repaint the whole page on every
 // frame): the page is cross-faded from the old picture to the new one as a view transition, which the GPU blends,
-// while the sky wheel, the dusk and the wolf animate live inside the new picture.
+// while the sky wheel and the dusk animate live inside the new picture.
 export function setTheme(next: Theme) {
   if (currentTheme() === next) return;
   const root = document.documentElement;

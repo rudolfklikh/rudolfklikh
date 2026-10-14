@@ -192,7 +192,7 @@ export const about = {
   // The fields of the expedition pass.
   pass: [
     { label: "Role", value: "Software Engineer" },
-    { label: "On the route since", value: "2017" },
+    { label: "Since", value: "2017" },
     { label: "Base", value: "Kraków, Poland" },
   ],
   // Life away from the keyboard, one card each. `art` picks the drawing (see OffRoute in routes/about.tsx).
@@ -200,22 +200,22 @@ export const about = {
     {
       art: "travel",
       title: "On the road",
-      text: "I've been to a lot of countries and the list keeps growing. Every trip starts from home in Kraków, and every one of them changes how I see things a little.",
+      text: "Travel and this job go well together. I can work from almost anywhere, and every new country sends me home with something: another way of doing things, a fresh angle on an old problem. The list of places only gets longer.",
     },
     {
       art: "forest",
-      title: "In the forest",
-      text: "The forest is where I switch off. Long walks, no signal, and in autumn a basket for mushrooms. Finding a good one takes the same patience as finding a bug.",
+      title: "Outdoors",
+      text: "I spend as much time in nature as I can. A long day in the forest or the mountains resets me better than anything, and I come back with more energy and usually an idea I didn't have when I left. In autumn there is a basket for mushrooms too.",
     },
     {
       art: "ring",
       title: "In the ring",
-      text: "I train Muay Thai. It keeps me honest: you can't fake timing, and a clear head under pressure is worth more than any technique.",
+      text: "I train Muay Thai, and it has taught me to walk towards a challenge instead of around it. A hard round or a hard problem at work, I would rather take it on than wait for an easier one.",
     },
     {
       art: "spark",
       title: "At the whiteboard",
-      text: "I like the solution nobody had on the whiteboard, the angle that makes a hard task small. The good ones look obvious, but only afterwards.",
+      text: "My favourite part of the job is a problem nobody here has solved yet. I like to sketch a few wild options before settling on the sensible one, because the best idea is rarely the first one on the board.",
     },
   ] as const,
 };

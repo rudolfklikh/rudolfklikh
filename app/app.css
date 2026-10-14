@@ -305,53 +305,6 @@ body {
   to { transform: scaleY(-0.55); }
 }
 
-/* The wolf: by night it sits on its summit and howls; when the day comes it runs off down the slope, and at
-   dusk it climbs back. While the time of day is changing it is in its running pose, galloping. */
-.wolf-line { stroke: var(--ridge-4); }
-.wolf {
-  transition: transform 1.7s cubic-bezier(0.3, 0.6, 0.4, 1) 1.2s, opacity 0.35s ease 1.2s;
-}
-:root:not([data-theme="dark"]) .wolf {
-  transform: translate(125px, 125px);
-  opacity: 0;
-  transition: transform 1.8s cubic-bezier(0.5, 0, 0.85, 0.6), opacity 0.4s ease 1.45s;
-}
-.wolf-run { display: none; }
-.theme-shift .wolf-run { display: inline; }
-.theme-shift .wolf-sit { display: none; }
-.wolf-run-pose {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: rotate(33deg);
-}
-/* Climbing back up at dusk: facing the other way, nose up the slope. */
-[data-theme="dark"] .wolf-run-pose { transform: scaleX(-1) rotate(-33deg); }
-.wolf-stride-b { opacity: 0; }
-.theme-shift .wolf-stride-a { animation: stride 0.26s steps(1) infinite; }
-.theme-shift .wolf-stride-b { animation: stride 0.26s steps(1) infinite reverse; }
-@keyframes stride {
-  0% { opacity: 1; }
-  50% { opacity: 0; }
-}
-/* The howl: the muzzle lifts and drops, and the sound rings out in fading arcs. */
-.wolf-head {
-  transform-box: fill-box;
-  transform-origin: 70% 90%;
-  animation: howl 5s ease-in-out infinite;
-}
-@keyframes howl {
-  0%, 15%, 100% { transform: rotate(8deg); }
-  30%, 70% { transform: rotate(-6deg); }
-}
-.wolf-sound path { stroke: var(--snow); opacity: 0; animation: ring 5s ease-out infinite; }
-.wolf-sound path:nth-child(2) { animation-delay: 0.35s; }
-.wolf-sound path:nth-child(3) { animation-delay: 0.7s; }
-@keyframes ring {
-  0%, 30% { opacity: 0; }
-  40% { opacity: 0.7; }
-  75%, 100% { opacity: 0; }
-}
-
 /* ---------- Hero title ---------- */
 
 /* The title sets behind the near ridges as the page scrolls: it goes straight down, all the way, within the first
@@ -813,11 +766,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-float-in, .animate-bob, .hero-cloud, .steam path, .title-rise, .hero-title, .flock, .wing, .wolf-head, .wolf-sound path, .wolf-stride-a, .wolf-stride-b, .hero-stars, .meteor { animation: none; }
+  .animate-float-in, .animate-bob, .hero-cloud, .steam path, .title-rise, .hero-title, .flock, .wing, .hero-stars, .meteor { animation: none; }
   .hero-veil { display: none; }
   .camp-part { transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wolf, :root:not([data-theme="dark"]) .wolf { transition: none; }
 }

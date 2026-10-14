@@ -31,7 +31,7 @@ export default function About() {
       </section>
 
       {/* The pass is as tall as the story beside it. */}
-      <section className="mx-auto grid max-w-6xl gap-x-14 gap-y-12 px-4 pt-10 sm:px-8 lg:grid-cols-2">
+      <section className="relative mx-auto -mt-28 grid max-w-6xl gap-x-14 gap-y-12 px-4 sm:-mt-40 sm:px-8 lg:grid-cols-2">
         <Pass />
         <div className="space-y-6 text-lg leading-relaxed">
           {about.story.map((paragraph, i) => (

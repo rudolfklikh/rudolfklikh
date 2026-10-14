@@ -18,8 +18,8 @@ export function Footer() {
             <span className="text-primary">Let's rope up.</span>
           </h2>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-            Large codebases, real-time data, performance budgets, a product that has to scale with the team. Tell me where
-            you are heading and I'll tell you how I would get there.
+            If you are building something hard, or something that should be a lot faster than it is, write to me. I'm always
+            up for talking it through.
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <a
