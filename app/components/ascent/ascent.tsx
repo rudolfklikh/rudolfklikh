@@ -164,7 +164,6 @@ export function Ascent() {
         <div className="pointer-events-none absolute inset-0 mx-auto flex max-w-6xl flex-col justify-between px-4 pb-5 pt-6 sm:px-8 sm:pb-9 sm:pt-10">
           <header>
             <h2 className="display text-4xl sm:text-6xl">The ascent</h2>
-            <p className="mt-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-muted">Scroll &amp; Drag</p>
           </header>
 
           {/* All chapters share one grid cell, so the block is as tall as the longest of them and nothing jumps. */}
@@ -173,67 +172,40 @@ export function Ascent() {
               const current = i === active;
               return (
                 <li key={camp.label} data-active={current} className="camp-card col-start-1 row-start-1">
-                  <article>
-                    <p className="camp-part flex items-baseline gap-3 font-mono text-xs font-bold uppercase tracking-[0.14em] text-primary">
-                      <span>{camp.label}</span>
-                      <span aria-hidden className="h-px flex-1 bg-current opacity-40" />
-                      <span>{camp.altitude}</span>
-                    </p>
-                    <h3 className="camp-part display mt-2 text-[2.6rem] sm:mt-3 sm:text-6xl lg:text-[4.75rem]">{camp.place}</h3>
-                    <p className="camp-part mt-2 text-lg font-extrabold sm:mt-3 sm:text-xl">{camp.role}</p>
-                    <p className="camp-part mt-1 font-mono text-xs font-bold uppercase tracking-[0.12em] text-muted">
+                  <article className="max-w-xl lg:max-w-md">
+                    <p className="camp-part text-sm text-muted">
                       {camp.period}
-                      {camp.team && <span className="ml-4">Rope team of {camp.team}</span>}
+                      {camp.team && <>, team of {camp.team}</>}
                     </p>
-                    <p className="camp-part mt-3 max-w-xl text-[15px] leading-relaxed sm:mt-4 sm:text-lg lg:max-w-md">{camp.note}</p>
-                    <ol className="camp-part camp-points mt-5 hidden max-w-xl sm:block lg:max-w-md">
-                      {camp.points.map((point, n) => (
-                        <li key={point} className="flex gap-4 border-t border-[color-mix(in_srgb,var(--text)_16%,transparent)] py-2.5 text-[15px] leading-snug">
-                          <span className="pt-0.5 font-mono text-[11px] font-bold text-primary">{String(n + 1).padStart(2, "0")}</span>
-                          {point}
-                        </li>
-                      ))}
-                    </ol>
-                    {camp.flag && (
-                      <p className="camp-part mt-3 flex items-center gap-2.5 text-[15px] font-extrabold text-primary">
-                        <svg viewBox="0 0 24 24" className="size-5 shrink-0" fill="currentColor" aria-hidden>
-                          <path d="M5 2h1.8v20H5zM8 3.5l11 4-11 4.5Z" />
-                        </svg>
-                        {camp.flag}
-                      </p>
+                    <h3 className="camp-part display mt-1 text-[2.6rem] sm:text-6xl lg:text-[4.5rem]">{camp.place}</h3>
+                    <p className="camp-part mt-1 text-lg font-bold sm:text-xl">{camp.role}</p>
+                    <p className="camp-part mt-3 text-[15px] leading-relaxed sm:text-lg">{camp.note}</p>
+                    {camp.points.length > 0 && (
+                      <ul className="camp-part camp-points mt-4 hidden space-y-2 text-[15px] leading-snug text-muted sm:block">
+                        {camp.points.map((point) => (
+                          <li key={point} className="camp-point pl-4">
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
                     )}
-                    {camp.stack && (
-                      <p className="camp-part mt-4 hidden max-w-xl font-mono text-[11px] font-bold uppercase leading-relaxed tracking-[0.1em] text-muted sm:block lg:max-w-md">
-                        {camp.stack.join("  /  ")}
-                      </p>
-                    )}
-                    <div className="camp-part mt-4 flex items-center gap-3 sm:mt-6">
-                      <button
-                        type="button"
-                        aria-label="Previous camp"
-                        tabIndex={current ? 0 : -1}
-                        disabled={i === 0}
-                        onClick={() => goTo(i - 1)}
-                        className="camp-step"
-                      >
-                        ↓
-                      </button>
+                    {camp.flag && <p className="camp-part mt-3 text-[15px] font-bold text-primary">{camp.flag}</p>}
+                    {camp.stack && <p className="camp-part mt-3 hidden text-sm text-muted sm:block">Worked with {camp.stack.join(", ")}.</p>}
+                    <div className="camp-part mt-5 flex items-center gap-5 text-sm font-bold">
+                      {i > 0 && (
+                        <button type="button" tabIndex={current ? 0 : -1} onClick={() => goTo(i - 1)} className="camp-nav text-muted">
+                          ← {camps[i - 1].label}
+                        </button>
+                      )}
                       {i < LAST ? (
-                        <button type="button" aria-label="Next camp" tabIndex={current ? 0 : -1} onClick={() => goTo(i + 1)} className="camp-step camp-step-up">
-                          ↑
+                        <button type="button" tabIndex={current ? 0 : -1} onClick={() => goTo(i + 1)} className="camp-nav">
+                          {camps[i + 1].label} →
                         </button>
                       ) : (
-                        <a
-                          href="#contact"
-                          tabIndex={current ? 0 : -1}
-                          className="inline-flex h-12 items-center rounded-full bg-glow px-6 font-mono text-xs font-bold uppercase tracking-wider text-white transition-transform duration-300 ease-spring hover:-translate-y-0.5"
-                        >
-                          Plan the next route →
+                        <a href="#contact" tabIndex={current ? 0 : -1} className="camp-nav text-primary">
+                          Get in touch →
                         </a>
                       )}
-                      <span className="ml-2 font-mono text-xs font-bold tracking-[0.14em] text-muted">
-                        <span className="text-text">{String(i + 1).padStart(2, "0")}</span> / {String(camps.length).padStart(2, "0")}
-                      </span>
                     </div>
                   </article>
                 </li>
@@ -242,32 +214,26 @@ export function Ascent() {
           </ol>
         </div>
 
-        {/* Altitude rail: the summit is at the top, and it fills from the bottom as you climb. */}
-        <nav aria-label="Camps" className="absolute right-3 top-[27%] hidden h-[30vh] -translate-y-1/2 sm:right-8 sm:block lg:top-1/2 lg:h-[44vh]">
-          <div className="absolute bottom-0 right-[7px] top-0 w-0.5 rounded-full bg-[color-mix(in_srgb,var(--text)_22%,transparent)]">
-            <div className="h-full w-full origin-bottom rounded-full bg-glow" style={{ transform: "scaleY(var(--climb, 0))" }} />
-          </div>
-          <ol className="relative flex h-full flex-col-reverse justify-between">
-            {camps.map((camp, i) => (
-              <li key={camp.label} className="-my-2">
-                <button
-                  type="button"
-                  aria-current={i === active ? "step" : undefined}
-                  onClick={() => goTo(i)}
-                  className="group flex items-center gap-3 py-0.5 font-mono text-xs font-bold uppercase tracking-wider"
-                >
-                  <span className={`transition-opacity duration-300 ${i === active ? "opacity-100" : "opacity-55 group-hover:opacity-100"}`}>
-                    {camp.label}
-                  </span>
-                  <span
-                    className={`size-4 rounded-full border-2 transition-all duration-300 ease-spring ${
-                      i <= active ? "border-glow bg-glow" : "border-text bg-[var(--haze)]"
-                    } ${i === active ? "scale-125 shadow-[0_0_0_5px_rgb(255_106_61/0.25)]" : ""}`}
-                  />
-                </button>
-              </li>
-            ))}
-          </ol>
+        {/* The rail at the side: one line from the foot to the summit, a dot on it for every camp, the line filling
+            as you climb. Dots and line share one centre, and the names sit to their left. */}
+        <nav aria-label="Camps" className="camp-rail absolute right-4 top-[27%] hidden h-[30vh] -translate-y-1/2 sm:right-8 sm:block lg:top-1/2 lg:h-[42vh]">
+          <span aria-hidden className="camp-rail-line" />
+          <span aria-hidden className="camp-rail-line camp-rail-fill" />
+          {camps.map((camp, i) => (
+            <button
+              key={camp.label}
+              type="button"
+              aria-current={i === active ? "step" : undefined}
+              onClick={() => goTo(i)}
+              className="camp-rail-stop"
+              style={{ bottom: `${(i / LAST) * 100}%` }}
+              data-passed={i <= active}
+              data-active={i === active}
+            >
+              <span className="camp-rail-name">{camp.label}</span>
+              <span aria-hidden className="camp-rail-dot" />
+            </button>
+          ))}
         </nav>
       </div>
 

@@ -57,7 +57,7 @@ const root: Dir = {
         camps.map((camp, i) => [
           `${i}-${slug(camp.label)}.md`,
           file(
-            `${camp.label} (${camp.altitude}): ${camp.place}`,
+            `${camp.place}, ${camp.period}`,
             `${camp.role}, ${camp.period}`,
             "",
             camp.note,
@@ -200,7 +200,7 @@ const commands: Record<string, Command> = {
       if (!camps[index]) return fail(`climb: no such camp. There are: ${camps.map((camp, i) => `${i} ${camp.label}`).join(", ")}`);
       env.cwd.splice(0, env.cwd.length, "ascent");
       env.climb(index);
-      return [{ text: `Climbing to ${camps[index].label}, ${camps[index].altitude}: ${camps[index].place}`, tone: "ok" }];
+      return [{ text: `Climbing to ${camps[index].place}`, tone: "ok" }];
     },
   },
   theme: {

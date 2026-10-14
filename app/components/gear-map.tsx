@@ -256,13 +256,7 @@ export function GearMap() {
         {gear.map((group, i) => (
           <li key={group.title} className="peak-slot flex justify-center">
             <article data-peak className="peak w-full max-w-[16.5rem] text-center">
-              <p className="flex items-center justify-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-muted">
-                <svg viewBox="0 0 12 12" className="peak-mark size-3" fill="currentColor" aria-hidden>
-                  <path d="M6 1 11.5 11H.5Z" />
-                </svg>
-                Peak {String(i + 1).padStart(2, "0")}
-              </p>
-              <h3 className="display peak-title mt-2 text-5xl">{group.title}</h3>
+              <h3 className="display peak-title text-5xl">{group.title}</h3>
               <p className="mx-auto mt-2 max-w-[16rem] text-sm font-medium leading-relaxed text-muted">{group.blurb}</p>
               <ul className="mt-4 flex flex-wrap justify-center gap-1.5">
                 {group.items.map((item, n) => (

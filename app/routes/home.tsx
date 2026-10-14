@@ -48,10 +48,10 @@ function Hero() {
       {/* The copy stands in the mist at the foot of the mountains, and the page goes on from there. */}
       <div className="hero-copy relative z-10 mx-auto grid w-full max-w-6xl gap-x-12 gap-y-5 px-4 pb-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div className="animate-float-in">
-          <p className="max-w-2xl text-xl font-bold leading-snug sm:text-2xl">Software engineer. I build systems that hold at altitude.</p>
+          <p className="max-w-2xl text-xl font-bold leading-snug sm:text-2xl">Software engineer. I build front-ends that stay fast when the load gets serious.</p>
           <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-            System design, predictable state and performance for high-traffic products. The problem picks the tool,
-            and the route is planned before the first step.
+            Seven years on products for a bank, a public safety company and big enterprise teams. I care how fast it runs,
+            how it is put together, and whether the next person can work in it.
           </p>
         </div>
         <div className="animate-float-in flex flex-wrap items-center gap-x-7 gap-y-4">
@@ -100,20 +100,17 @@ function TripLog() {
 
 function Rules() {
   return (
-    <section id="rules" className="relative mx-auto max-w-6xl px-4 pt-24 sm:px-8 sm:pt-32">
+    <section id="rules" className="relative mx-auto max-w-6xl px-4 pt-8 sm:px-8 sm:pt-12">
       <SectionHeading
         title="How I move on a route"
-        intro="Tools change with the weather. These four rules have held on every codebase I have worked in."
+        intro="Frameworks change every couple of years. The way I work has not, and this is roughly what it looks like."
       />
-      <ol className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2">
-        {rules.map((rule, i) => (
+      <ol className="mt-10 divide-y divide-border border-y border-border">
+        {rules.map((rule) => (
           <li key={rule.title}>
-            <Reveal className="flex gap-5">
-              <span className="display text-6xl text-[color-mix(in_srgb,var(--ice)_55%,transparent)]">{String(i + 1).padStart(2, "0")}</span>
-              <div>
-                <h3 className="text-xl font-extrabold">{rule.title}</h3>
-                <p className="mt-2 leading-relaxed text-muted">{rule.text}</p>
-              </div>
+            <Reveal className="grid gap-x-12 gap-y-2 py-7 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+              <h3 className="display text-3xl sm:text-4xl">{rule.title}</h3>
+              <p className="text-lg leading-relaxed text-muted">{rule.text}</p>
             </Reveal>
           </li>
         ))}
@@ -128,7 +125,7 @@ function Gear() {
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
         <SectionHeading
           title="Gear I climb with"
-          intro="Six summits on one map, a dashed route between them. Tools are picked per route, not per habit; the dark ones never leave the pack."
+          intro="What is actually in my pack. I reach for the dark ones every day, the rest whenever a project calls for them."
         />
       </div>
       <GearMap />
@@ -141,7 +138,7 @@ function Training() {
     <section id="training" className="mx-auto max-w-6xl px-4 pt-10 sm:px-8 sm:pt-14">
       <SectionHeading
         title="Waymarks"
-        intro="What the route has taught me so far, from the first lecture to the last summit."
+        intro="The things that changed how I work, roughly in the order they happened."
       />
       <Waymarks />
     </section>

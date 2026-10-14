@@ -531,7 +531,11 @@ export async function createAscentScene({ canvas, pins, reducedMotion }: Options
     const span = trailLength[high] - trailLength[low] || 1;
     return (low + Math.min(1, Math.max(0, (length - trailLength[low]) / span))) / TRAIL_STEPS;
   };
-  const STRIDE = 0.26 * CLIMBER_SCALE;
+  const STRIDE = 0.3 * CLIMBER_SCALE;
+  // How fast he walks, in units of the mountain per second: a steady hiking pace for a figure his size.
+  const WALK = 1.1;
+  // How far along the trail he is, in the same units; -1 until the first frame puts him where the page is.
+  let walkedNow = -1;
   const foot = new THREE.Vector3();
   const footAhead = new THREE.Vector3();
   const footGround = [0, 0];
@@ -596,20 +600,24 @@ export async function createAscentScene({ canvas, pins, reducedMotion }: Options
 
   function render(dt: number) {
     if (!reducedMotion) clock += dt;
-    const before = progress;
-    progress = reducedMotion ? target : progress + (target - progress) * (1 - Math.exp(-dt * 2.4));
+    progress = target;
     if (!dragging) orbitOffset *= Math.exp(-dt * 0.9);
     // The same pace as the sky in the hero: about two and a half seconds from day to night.
     night += Math.sign(nightTarget - night) * Math.min(Math.abs(nightTarget - night), dt / 2.6);
     // 1 at the middle of the change, when the sun is on the horizon.
     const dusk = 1 - Math.abs(2 * night - 1);
 
-    // Climber
-    const t = trailAt(progress);
+    // Climber. The scroll says where he should be; he gets there on foot, at a walking pace, however fast the page
+    // was scrolled, and eases into a stop as he arrives.
+    const wanted = lengthAt(trailAt(progress));
+    if (walkedNow < 0 || reducedMotion) walkedNow = wanted;
+    const gap = wanted - walkedNow;
+    walkedNow += Math.sign(gap) * Math.min(Math.abs(gap), Math.min(WALK, Math.abs(gap) * 2.5 + 0.15) * dt);
+    const t = paramAt(walkedNow);
     trailPoint(t, here);
-    const moving = Math.abs(progress - before) > 0.00002;
+    const moving = Math.abs(gap) > 0.02;
     gait += ((moving ? 1 : 0) - gait) * (1 - Math.exp(-dt * 6));
-    if (moving) facing = progress > before ? 1 : -1;
+    if (moving) facing = gap > 0 ? 1 : -1;
     turn += (facing - turn) * (1 - Math.exp(-dt * 7));
 
     // He faces the way he walks: scroll back and he turns round and goes down the trail.

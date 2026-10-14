@@ -17,23 +17,22 @@ export const site = {
   },
   // Shown under the link in search results, so it stays under 160 characters.
   description:
-    "Software engineer with 7+ years on high-traffic web systems: system design, predictable state, performance and architecture that scales with the team.",
+    "Software engineer with 7+ years on high-traffic web products. Fast front-ends, architecture that holds up, and code the next person can work in.",
 };
 
 // The numbers worth saying out loud, straight from the CV.
 export const tripLog: { value: number; suffix: string; label: string }[] = [
-  { value: 7, suffix: "+", label: "years on the route" },
-  { value: 30, suffix: "%", label: "fewer production bugs after full unit and E2E coverage" },
-  { value: 40, suffix: "%", label: "shorter builds after splitting the Nx libraries" },
+  { value: 7, suffix: "+", label: "years of production code" },
+  { value: 30, suffix: "%", label: "fewer bugs in production once the tests were in place" },
+  { value: 40, suffix: "%", label: "off the build time after we split the Nx libraries" },
   { value: 2100, suffix: "", label: "people in the hackathon my team won" },
 ];
 
 export type Camp = {
-  // Short name on the pin and on the altitude rail.
+  // Short name on the pin over the camp in the 3D scene.
   pin: string;
+  // Short name on the rail at the side.
   label: string;
-  // Altitude shown next to the camp. Flavour only: the mountain is 5,000 m tall and the camps sit where the trail puts them.
-  altitude: string;
   period: string;
   place: string;
   role: string;
@@ -41,164 +40,154 @@ export type Camp = {
   points: string[];
   stack?: string[];
   team?: number;
-  // A flag planted at this camp.
+  // Something worth a flag of its own.
   flag?: string;
 };
 
-// Career roadmap, oldest first: the climber walks up the trail through time. Mirrors the CV.
+// The career, oldest first: the climber walks up the trail through it. Mirrors the CV.
 export const camps: Camp[] = [
   {
     pin: "BC",
-    label: "Base camp",
-    altitude: "1 150 m",
-    period: "Sep 2017 - Sep 2020",
+    label: "Łódź",
+    period: "2017 to 2020",
     place: "University of Łódź",
-    role: "Bachelor of Computer Science",
-    note: "Where the pack got packed: algorithms, data structures and the habit of reading the map before taking the first step.",
-    points: [
-      "Three years of computer science fundamentals.",
-      "Studied and shipped production code at the same time: the first commercial job started the same autumn.",
-    ],
+    role: "BSc in Computer Science",
+    note: "Three years of algorithms, data structures and a lot of maths. My first commercial job started the same autumn, so the days went to production code and the evenings to lectures.",
+    points: [],
   },
   {
     pin: "I",
-    label: "Camp I",
-    altitude: "2 300 m",
-    period: "Sep 2017 - Sep 2020",
+    label: "ING",
+    period: "2017 to 2020",
     place: "ING Hubs Poland",
     role: "Frontend Developer",
-    note: "First real altitude: banking front-ends, where a slow screen or a wrong number is not an option.",
+    note: "My first real team, on banking front-ends. Here a slow screen is a complaint and a wrong number is an incident, and I learned to treat both that way.",
     points: [
-      "Designed and built high-performance features and integrated third-party solutions without giving up scalability or code quality.",
-      "Worked with backend teams on API integrations, cutting data retrieval times.",
-      "Turned UI/UX concepts into responsive, cross-browser layouts with the design team.",
+      "Built the performance-sensitive parts of the app and wired in third-party tools without letting the codebase rot.",
+      "Sat with the backend team on the API side, and the screens stopped waiting so long for their data.",
+      "Turned design mockups into layouts that held up in every browser the bank still supported.",
     ],
-    stack: ["Angular 7", "TypeScript", "RxJS", "NgRx", "Jasmine"],
+    stack: ["Angular", "TypeScript", "RxJS", "NgRx", "Jasmine"],
     team: 5,
   },
   {
     pin: "II",
-    label: "Camp II",
-    altitude: "3 400 m",
-    period: "Dec 2021 - Jul 2023",
+    label: "SoftServe",
+    period: "Dec 2021 to Jul 2023",
     place: "SoftServe",
     role: "Frontend Developer",
-    note: "A bigger expedition: a monorepo shared by several applications, and a rope team of fifteen.",
+    note: "One big monorepo, several apps living in it and fifteen people committing to it every day. Most of my job was making that bearable.",
     points: [
-      "Led the restructuring and splitting of Nx libraries, which cut build times by 40%.",
-      "Owned Storybook as the single place for component docs, testing and cross-team alignment.",
-      "Built the foundational UI components, services, directives and pipes other teams shipped on.",
-      "Reviewed code and mentored teammates.",
+      "Split and reshaped the Nx libraries. Builds got 40% faster and people stopped waiting on each other.",
+      "Ran Storybook as the one place where components were documented, tested and agreed on between teams.",
+      "Wrote the base components and services everyone else built on, and reviewed a lot of their code.",
     ],
-    stack: ["Angular 11-14", "TypeScript", "Nx", "NgRx", "RxJS", "Jest", "Kendo UI", "Storybook"],
+    stack: ["Angular", "Nx", "NgRx", "RxJS", "Jest", "Kendo UI", "Storybook"],
     team: 15,
   },
   {
     pin: "III",
-    label: "Camp III",
-    altitude: "4 400 m",
-    period: "Aug 2023 - Present",
+    label: "Motorola",
+    period: "Aug 2023 to now",
     place: "Motorola Solutions",
-    role: "Frontend Developer, Feature Owner",
-    note: "Thin air and real-time data: feature owner of the core application, responsible for its architecture.",
+    role: "Frontend Developer and Feature Owner",
+    note: "I own the core application. The architecture calls are mine to make and to defend, and the software is used by people who cannot afford it to freeze.",
     points: [
-      "Drive architectural decisions for the core application as its Feature Owner.",
-      "Turned legacy components into configurable modules reused across several applications.",
-      "Designed real-time communication over WebSockets; unit and E2E coverage brought production bugs down by 30%.",
-      "Moved state to RxJS and Signals for predictable, fast change detection.",
+      "Took apart legacy components and rebuilt them as configurable modules that several applications now share.",
+      "Built the real-time layer on WebSockets and SignalR, then covered it with unit and end-to-end tests. Production bugs dropped by 30%.",
+      "Moved state onto RxJS and Signals, so change detection only does the work it actually has to.",
     ],
-    stack: ["Angular 17-19", "RxJS", "Signals", "SignalR", "Nx", "Playwright", "Cypress", "Docker"],
+    stack: ["Angular", "RxJS", "Signals", "SignalR", "Nx", "Playwright", "Cypress", "Docker"],
     team: 10,
-    flag: "Hackathon winner: 2,100 participants, ~500 projects",
+    flag: "Won a company hackathon against nearly 500 projects.",
   },
   {
     pin: "▲",
-    label: "Summit",
-    altitude: "5 000 m",
-    period: "Next",
-    place: "The next summit",
-    role: "Every peak shows you the next one",
-    note: "I'm at my best on routes with real exposure: large codebases, real-time data and tight performance budgets.",
-    points: [
-      "Architecture and system design for large products.",
-      "State modelling that stays predictable as the team grows.",
-      "Performance work: change detection, bundle size, rendering.",
-    ],
+    label: "Next",
+    period: "Whenever you are ready",
+    place: "The next climb",
+    role: "Open to it",
+    note: "I'm after problems that are actually hard: a large codebase, live data, a strict performance budget, and a team that wants to build it properly.",
+    points: [],
   },
 ];
 
 export type GearGroup = { title: string; blurb: string; items: string[] };
 
-// What is in the pack. The first two items of each group are the ones that never leave it.
+// What is in the pack. The first two items of each group are the ones I use every day.
 export const gear: GearGroup[] = [
   {
     title: "Languages",
-    blurb: "The boots. Everything else depends on them.",
+    blurb: "TypeScript most of the day. Plain HTML and CSS still decide more than people think.",
     items: ["TypeScript", "JavaScript", "HTML", "CSS / SCSS"],
   },
   {
     title: "Frameworks",
-    blurb: "Framework-agnostic by mindset: the route picks the tool.",
+    blurb: "Years deep in Angular, at home in React. The project decides which.",
     items: ["Angular", "RxJS", "Signals", "NgRx", "React"],
   },
   {
     title: "UI & tooling",
-    blurb: "Shared components and the place they are documented.",
+    blurb: "What a front-end team leans on every day, and the place its components live.",
     items: ["Storybook", "Nx", "Angular Material", "AG Grid", "Kendo UI", "Chart.js", "GA4"],
   },
   {
     title: "Testing",
-    blurb: "The rope. You only notice it when it holds.",
+    blurb: "Unit tests for the logic, end-to-end tests for the flows people pay for.",
     items: ["Playwright", "Cypress", "Jest", "Jasmine"],
   },
   {
     title: "CI/CD",
-    blurb: "Fixed lines, so every release takes the same safe route.",
+    blurb: "Pipelines that build, test and ship the same way every single time.",
     items: ["GitHub CI", "GitLab CI", "AWS CodeBuild / CodePipeline", "Jenkins"],
   },
   {
     title: "Cloud & containers",
-    blurb: "Enough to carry my own load to production.",
+    blurb: "Enough of it to take my own code to production and keep it running there.",
     items: ["AWS", "Docker", "Kubernetes", "SignalR / WebSockets"],
   },
 ];
 
-// How I move on a route, in order of importance.
+// How I approach the work.
 export const rules: { title: string; text: string }[] = [
   {
-    title: "Read the map first",
-    text: "System design and state modelling before framework conventions. The shape of the data decides the shape of the code.",
+    title: "Fast, and I can show you why",
+    text: "I start with what the code costs: how often a component renders, how much the page ships, which loop runs on every keystroke. Half the time the fix is the right data structure, so the slow path never runs at all.",
   },
   {
-    title: "Predictable footing",
-    text: "State that behaves the same on the hundredth step as on the first: testable, observable, boring in the best sense.",
+    title: "Architecture that survives the next feature",
+    text: "Before the screens I decide who owns which state, which module may talk to which, and what happens when the backend is late. Get that right and the next feature is assembly, not surgery.",
   },
   {
-    title: "Travel light",
-    text: "Tuned change detection, smaller bundles, faster rendering. Every kilobyte in the pack has to earn its place.",
+    title: "Design is part of the job",
+    text: "I care how it looks and how it feels in the hand. I work close to designers, keep the components in Storybook, and draw the states nobody else draws: loading, empty, offline, broken.",
   },
   {
-    title: "Leave fixed lines",
-    text: "Clear abstractions, reusable modules and CI that guides the next team up the same route without me.",
+    title: "Quality I can prove",
+    text: "Unit tests for the logic, Playwright and Cypress for the flows that matter. At Motorola that took production bugs down by a third, which is still the best argument for tests I know.",
+  },
+  {
+    title: "Code the next person can own",
+    text: "Reviews, mentoring, and docs where people actually look for them. I would rather hand over a module someone can extend on day one than one only I understand.",
   },
 ];
 
 // What the route has taught so far, lowest first: the line in the Waymarks section climbs through these.
 export const waymarks: { title: string; text: string }[] = [
-  { title: "Algorithms", text: "Computer science, University of Łódź." },
-  { title: "Building an ecosystem", text: "Shared libraries and a design system several apps stand on." },
-  { title: "Full stack", text: "API contracts and real time, from the query to the pixel." },
-  { title: "Cloud services", text: "AWS, Docker, Kubernetes and CI/CD pipelines." },
-  { title: "Hackathon", text: "Won among 2,100 participants and nearly 500 projects." },
+  { title: "Algorithms", text: "Computer science in Łódź, and the habit of counting what a loop costs." },
+  { title: "An ecosystem", text: "Shared libraries and a design system several apps stand on." },
+  { title: "Full stack", text: "API contracts and live data, from the query to the pixel." },
+  { title: "Cloud", text: "AWS, Docker, Kubernetes and pipelines that ship on their own." },
+  { title: "Hackathon", text: "First place among 2,100 people and nearly 500 projects." },
 ];
 
 // The About page.
 export const about = {
   story: [
-    "I'm a software engineer with seven-plus years on high-traffic web systems. I think in systems first: how the state is modelled, where the boundaries run, and what the machine has to do on every frame.",
-    "I build and maintain complex, state-driven applications where predictability, testability and long-term maintainability matter more than a clever trick. Frameworks are gear I pick for the route, never the destination.",
-    "Today I'm the Feature Owner of the core application at Motorola Solutions. I make the architectural calls there, refine the CI/CD workflows and keep the product in step with the platform.",
-    "The part I enjoy most is the creative one: the moment a stubborn problem gives way to a solution nobody had on the whiteboard, and it turns out simpler than everything we tried before.",
+    "I've been writing software for the web for over seven years, mostly the kind with a lot of users and a lot of state.",
+    "I tend to start from the system rather than the screen. Where does the data live, who is allowed to change it, what does the browser have to do on every frame. Once that is clear, the code mostly writes itself, and it stays easy to change later.",
+    "These days I own the core application at Motorola Solutions. I make the architecture calls there, look after the pipelines, and keep the product in step with everything around it.",
+    "The part I enjoy most is the stubborn problem that finally gives way. Usually the answer turns out to be simpler than everything we tried before it, and that is the moment I do this job for.",
   ],
   // The fields of the expedition pass.
   pass: [
@@ -211,22 +200,22 @@ export const about = {
     {
       art: "travel",
       title: "On the road",
-      text: "I love to travel and have been to a lot of countries by now. A new place resets the way I look at things, and the list of the next ones only gets longer. Every line on the globe starts at home, in Kraków.",
+      text: "I've been to a lot of countries and the list keeps growing. Every trip starts from home in Kraków, and every one of them changes how I see things a little.",
     },
     {
       art: "forest",
       title: "In the forest",
-      text: "Nature is where I switch off: long walks among the trees, quiet, and in season a basket for mushrooms. Finding them takes the same patience as finding a bug.",
+      text: "The forest is where I switch off. Long walks, no signal, and in autumn a basket for mushrooms. Finding a good one takes the same patience as finding a bug.",
     },
     {
       art: "ring",
       title: "In the ring",
-      text: "I train Muay Thai. It teaches what engineering asks for: discipline, timing, and a clear head when things come at you fast.",
+      text: "I train Muay Thai. It keeps me honest: you can't fake timing, and a clear head under pressure is worth more than any technique.",
     },
     {
       art: "spark",
       title: "At the whiteboard",
-      text: "I like creative solutions: the unexpected angle that makes a hard task small. The best ones look obvious, but only afterwards.",
+      text: "I like the solution nobody had on the whiteboard, the angle that makes a hard task small. The good ones look obvious, but only afterwards.",
     },
   ] as const,
 };

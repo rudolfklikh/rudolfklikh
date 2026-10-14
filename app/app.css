@@ -514,7 +514,7 @@ body {
 @media (min-width: 64rem) {
   .ascent-view { height: 100%; }
   .ascent-mist {
-    background: linear-gradient(to right, color-mix(in srgb, var(--haze) 94%, transparent) 0%, color-mix(in srgb, var(--haze) 80%, transparent) 30%, transparent 56%);
+    background: linear-gradient(to right, color-mix(in srgb, var(--haze) 96%, transparent) 0%, color-mix(in srgb, var(--haze) 88%, transparent) 38%, transparent 62%);
   }
 }
 
@@ -546,19 +546,69 @@ body {
   .camp-points { display: none; }
 }
 
-.camp-step {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 999px;
-  border: 1.5px solid color-mix(in srgb, var(--text) 35%, transparent);
-  font-weight: 800;
-  transition: transform 0.3s var(--ease-spring), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+/* A point of a camp: a short dash before it instead of a bullet. */
+.camp-point { position: relative; }
+.camp-point::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 0.45rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--glow);
 }
-.camp-step:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--text); }
-.camp-step:disabled { opacity: 0.3; }
-.camp-step-up { background: var(--text); border-color: var(--text); color: var(--bg); }
+.camp-nav { transition: color 0.2s ease, transform 0.3s var(--ease-spring); }
+.camp-nav:hover { color: var(--primary); }
+
+/* The rail: line, fill and dots all centred on x = 0 of the rail, so they always line up. */
+.camp-rail { width: 0; }
+.camp-rail-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  translate: -50% 0;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--text) 20%, transparent);
+}
+.camp-rail-fill {
+  background: var(--glow);
+  transform-origin: bottom;
+  transform: scaleY(var(--climb, 0));
+}
+.camp-rail-stop {
+  position: absolute;
+  left: 0;
+  translate: 0 50%;
+  display: flex;
+  align-items: center;
+}
+.camp-rail-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  translate: -50% 0;
+  background: var(--haze);
+  border: 2px solid color-mix(in srgb, var(--text) 45%, transparent);
+  transition: background-color 0.3s ease, border-color 0.3s ease, scale 0.4s var(--ease-spring);
+}
+.camp-rail-stop[data-passed="true"] .camp-rail-dot { background: var(--glow); border-color: var(--glow); }
+.camp-rail-stop[data-active="true"] .camp-rail-dot { scale: 1.5; }
+.camp-rail-name {
+  position: absolute;
+  right: 14px;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.3s ease, color 0.3s ease;
+}
+.camp-rail-stop:hover .camp-rail-name,
+.camp-rail-stop[data-active="true"] .camp-rail-name { opacity: 1; }
+.camp-rail-stop[data-active="true"] .camp-rail-name { color: var(--text); font-weight: 700; }
+
 
 
 /* ---------- Gear map ---------- */
