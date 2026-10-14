@@ -368,7 +368,6 @@ body {
 /* Night mist between the sections. By day there is none: the meadow runs to the edge of the hero, and each
    section starts cleanly where the last one ends. */
 .hero-fog,
-.ascent-top,
 .ascent-end { display: none; }
 [data-theme="dark"] .hero-fog {
   display: block;
@@ -547,10 +546,6 @@ body {
 }
 
 /* The section has no upper edge: the page it follows fades into its sky. */
-[data-theme="dark"] .ascent-top {
-  display: block;
-  background: linear-gradient(to bottom, var(--bg) 0%, color-mix(in srgb, var(--bg) 85%, transparent) 25%, color-mix(in srgb, var(--bg) 45%, transparent) 60%, transparent 100%);
-}
 
 /* On wide screens the mountain fills the stage and mist lies along the left, where the story is.
    Below that the mountain keeps the upper half to itself and the story stands under it, on the haze. */

@@ -136,8 +136,6 @@ export function Ascent() {
 
   return (
     <section id="ascent" ref={sectionRef} className="relative" style={{ height: `calc(${LAST * 190 + 100}vh + ${EXIT}px)` }}>
-      {/* Scrolls away with the page above, so the stage has no upper edge when it arrives. */}
-      <div aria-hidden className="ascent-top pointer-events-none absolute inset-x-0 top-0 z-10 h-24" />
       <div className="ascent-sky sticky top-0 h-dvh overflow-hidden">
         <div aria-hidden className="dusk absolute inset-0" />
         <div className="ascent-view">
@@ -177,8 +175,9 @@ export function Ascent() {
             <h2 className="display text-4xl sm:text-6xl">The ascent</h2>
           </header>
 
-          {/* All chapters share one grid cell, so the block is as tall as the longest of them and nothing jumps. */}
-          <ol className="grid items-end lg:w-[29rem]">
+          {/* All chapters share one grid cell, so the block is as tall as the longest of them and nothing jumps.
+              On wide screens it stands in the middle of the height, each chapter centred in it. */}
+          <ol className="grid items-end lg:absolute lg:left-8 lg:top-1/2 lg:w-[29rem] lg:-translate-y-1/2 lg:items-center">
             {camps.map((camp, i) => {
               const current = i === active;
               return (
