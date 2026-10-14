@@ -11,9 +11,9 @@ const layers = [
   { shape: ridge({ seed: 52, width: WIDTH, height: HEIGHT, base: 500, rise: 130, peaks: 10 }) },
 ];
 
-// Where the stag stands: a broad, level summit of its own on the third ridge, to the right of the title.
-const STAG_X = 800;
-const STAG_Y = layers[2].shape.summits.reduce((best, top) => (Math.abs(top[0] - STAG_X) < Math.abs(best[0] - STAG_X) ? top : best))[1] - 6;
+// Where the wolf sits: a broad, level summit of its own on the third ridge, to the right of the title.
+const WOLF_X = 800;
+const WOLF_Y = layers[2].shape.summits.reduce((best, top) => (Math.abs(top[0] - WOLF_X) < Math.abs(best[0] - WOLF_X) ? top : best))[1] - 6;
 
 const clouds = [
   { top: "7%", scale: 1, duration: 110, delay: -78 },
@@ -42,23 +42,39 @@ function Ridges({ from, to, children }: { from: number; to: number; children?: R
   );
 }
 
-// A red deer stag on a level summit: it looks around, lowers its head to graze and flicks an ear.
-function Stag() {
+// A wolf on a level summit. By night it sits and howls at the moon; by day it is gone, and it runs off down the
+// slope (or back up it) while the time of day changes. The movement and the poses are all CSS (see .wolf in app.css).
+function Wolf() {
   return (
-    <g transform={`translate(${STAG_X} ${STAG_Y})`}>
+    <g transform={`translate(${WOLF_X} ${WOLF_Y})`}>
       {/* The summit: flat on top, with long easy shoulders that run down into the ridge. */}
       <path d="M-230 260C-150 120-96 14-52 2Q0-4 52 2C96 14 150 120 230 260Z" className="ridge-3" />
       <path d="M-52 2Q0-4 52 2 30 9 4 6-24 10Z" className="ridge-snow" opacity="0.5" />
-      <g className="ridge-4 stag" transform="translate(0 2) scale(1.25)">
-        <path d="M14-22 15.500-11 14 0M9-22 9-10 10 0M-17-23-20.500-12-17 0M-12-22-14.500-11-12 0" fill="none" className="stag-line" strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M-22-30c0-7 10-8 20-7 10 1 18-1 22 3 2 6 0 12-6 13-8 2-22 2-30 0-5-2-7-5-6-9Z" />
-        <path d="M-22-31c-3-1-5 1-4 5l4-1Z" />
-        <g className="stag-head">
-          <path d="M12-34c4-8 8-16 11-22 4-2 8 0 10 3l7 4c1 2-1 4-3 3l-7 0c-3 4-6 12-10 18Z" />
-          <path className="stag-ear" d="m24-56-7-4 6 0Z" />
-          <g fill="none" className="stag-line" strokeWidth="1.700" strokeLinecap="round">
-            <path d="M25-57c-3-9-1-17 5-23M24-64l-6-6M24.500-70l-5.500-7M27-76l-3-8" />
-            <path d="M27-57c1-9 5-15 11-19M29-64l5-4M32-70l5-1" />
+      <g transform="translate(4 2) scale(1.75)">
+        <g className="wolf ridge-4">
+          {/* Sitting, muzzle to the sky */}
+          <g className="wolf-sit">
+            <path d="M-12 0c-1-8 0-15 2-22 1-6 0-11-1-16l-2-6c4 2 7 5 9 9 3-1 6 0 9 3 6 5 12 12 14 21 1 5 1 9 0 11Z" />
+            <path d="M18-1c6 0 12-1 15-4 1 2 0 5-3 6-4 2-9 2-12 1Z" />
+            <path d="M-11 0v-14M-6 0v-12" fill="none" className="wolf-line" strokeWidth="3" strokeLinecap="round" />
+            <g className="wolf-head">
+              <path d="M-11-38c-2-6-1-12 2-16l-1-6 4 3 3-6 2 7c2 3 2 7 1 10l-4 9Z" />
+              <path d="M-6-52c-4-5-7-11-8-17l3 1c2 5 5 10 8 13Z" />
+              <g className="wolf-sound" fill="none" strokeWidth="1.6" strokeLinecap="round">
+                <path d="M-20-76q-4 6 0 12" />
+                <path d="M-26-80q-6 9 0 18" />
+                <path d="M-32-84q-8 12 0 24" />
+              </g>
+            </g>
+          </g>
+          {/* Running, in two strides that alternate */}
+          <g className="wolf-run">
+            <g className="wolf-run-pose">
+              <path d="M-24-20c8-3 18-4 28-4 6 0 11-1 15-4l3-4 2 4 6 2 3 4-6 1c-4 3-8 5-13 6-10 2-22 1-30-1Z" />
+              <path d="M-24-20q-10-2-15 4" fill="none" className="wolf-line" strokeWidth="3" strokeLinecap="round" />
+              <path className="wolf-stride-a wolf-line" d="M14-15l11 11M8-15l6 13M-14-16l-11 12M-19-17l-12 8" fill="none" strokeWidth="3" strokeLinecap="round" />
+              <path className="wolf-stride-b wolf-line" d="M13-15l-3 13M8-15l-6 12M-14-16l5 13M-19-17l2 14" fill="none" strokeWidth="3" strokeLinecap="round" />
+            </g>
           </g>
         </g>
       </g>
@@ -81,7 +97,7 @@ function Flock({ className, birds }: { className: string; birds: [number, number
 }
 
 // The sky behind a hero. Sun and moon ride the same wheel, so switching the theme is a sunset or a sunrise;
-// clouds drift, birds cross by day, stars and the odd meteor come out at night, and a stag keeps watch on a summit.
+// clouds drift, birds cross by day, stars and the odd meteor come out at night, and a wolf howls on a summit by night.
 // `title` stands between the far and the near ridges, so the mountains in front cut into it;
 // `children` stand in front of every ridge.
 // The ridges never move. As the page scrolls the title goes down behind them like a setting sun (see .hero-title
@@ -140,7 +156,7 @@ export function HeroScene({ title, copy = false, children }: { title: React.Reac
         <div className="title-rise mx-auto max-w-6xl px-4 sm:px-8">{title}</div>
       </div>
       <Ridges from={2} to={4}>
-        <Stag />
+        <Wolf />
       </Ridges>
       <div className="absolute inset-x-0 bottom-[var(--foot)] top-0">{children}</div>
       {/* No ground line: the mountains stand in mist that thickens into the page below. */}

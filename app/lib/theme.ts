@@ -13,15 +13,23 @@ const LAPSE = 3400;
 export const currentTheme = (): Theme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
 // Switches day and night and remembers the choice. The switch is a time-lapse: the sky wheel carries the sun
-// down and the moon up (or the other way), every colour glides, clouds and birds race across the sky,
-// and the 3D mountain follows the attribute on <html>.
+// down and the moon up (or the other way), the colours cross-fade, clouds and birds race across the sky, the wolf
+// comes or goes, and the 3D mountain follows the attribute on <html>.
+// The colours are not animated one by one (that made the browser restyle and repaint the whole page on every
+// frame): the page is cross-faded from the old picture to the new one as a view transition, which the GPU blends,
+// while the sky wheel, the dusk and the wolf animate live inside the new picture.
 export function setTheme(next: Theme) {
   if (currentTheme() === next) return;
   const root = document.documentElement;
   halfTurns = (halfTurns ?? (currentTheme() === "dark" ? 1 : 0)) + 1;
-  root.style.setProperty("--sky-turn", `${halfTurns * 180}deg`);
-  root.dataset.theme = next;
-  root.classList.add("theme-shift");
+  const apply = () => {
+    root.style.setProperty("--sky-turn", `${halfTurns! * 180}deg`);
+    root.dataset.theme = next;
+    root.classList.add("theme-shift");
+  };
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!still && "startViewTransition" in document) document.startViewTransition(apply);
+  else apply();
   // Time runs fast for a moment: everything drifting in the sky speeds up, then settles.
   const drifting = [...document.querySelectorAll(".hero-cloud, .flock")].flatMap((node) => node.getAnimations());
   drifting.forEach((animation) => animation.updatePlaybackRate(26));
