@@ -48,7 +48,7 @@ const layers = [
     ],
   }),
   range({
-    seed: 61, width: WIDTH, height: DEPTH, base: 610, rise: 150,
+    seed: 61, width: WIDTH, height: DEPTH, base: 585, rise: 150,
     peaks: [
       { at: 0.82, height: 0.85, spread: 0.25, round: 0.3 },
       { at: 0.2, height: 0.5, spread: 0.32, round: 0.3 },

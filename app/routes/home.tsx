@@ -7,6 +7,7 @@ import { HeroScene } from "~/components/hero-scene";
 import { Reveal } from "~/components/reveal";
 import { pageMeta } from "~/lib/meta";
 import { intro, rules, site, tripLog } from "~/lib/site";
+import { Wave } from "~/components/wave";
 
 export function meta({}: Route.MetaArgs) {
   return pageMeta({
@@ -51,6 +52,7 @@ function Hero() {
         <HeroClimber className="absolute -bottom-[6%] right-0 w-[56vw] max-w-[21rem] sm:right-[1%] sm:w-[40vw] sm:max-w-[33rem]" />
       </HeroScene>
       <TripLog />
+      <Wave className="absolute inset-x-0 bottom-0 z-20" />
     </section>
   );
 }
@@ -68,8 +70,8 @@ function SectionHeading({ title, intro }: { title: string; intro?: string }) {
 function Intro() {
   return (
     <section aria-label="About me" className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-14">
-      <p className="max-w-4xl text-2xl font-medium leading-snug sm:text-[2rem] sm:leading-tight">{intro.lead}</p>
-      <div className="mt-6 max-w-3xl space-y-4 text-lg leading-relaxed text-muted">
+      <p className="text-2xl font-medium leading-snug sm:text-[2rem] sm:leading-tight">{intro.lead}</p>
+      <div className="mt-6 space-y-4 text-lg leading-relaxed text-muted">
         {intro.text.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
@@ -81,7 +83,7 @@ function Intro() {
 // The numbers, along the foot of the hero on the nearest ridge: each one big, with what it counts beside it.
 function TripLog() {
   return (
-    <section aria-label="In numbers" className="trip-log absolute inset-x-0 bottom-0 z-10 mx-auto w-full max-w-6xl px-4 pb-6 sm:px-8 sm:pb-8">
+    <section aria-label="In numbers" className="trip-log absolute inset-x-0 bottom-0 z-10 mx-auto w-full max-w-6xl px-4 pb-10 sm:px-8 sm:pb-14">
       <dl className="grid grid-cols-2 gap-x-8 gap-y-5 lg:grid-cols-4">
         {tripLog.map((entry) => (
           <div key={entry.label} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">

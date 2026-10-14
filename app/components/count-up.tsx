@@ -28,7 +28,7 @@ export function CountUp({ to, suffix = "", ms = 1600 }: { to: number; suffix?: s
         {text}
         {suffix}
       </span>
-      <span aria-hidden className="inline-flex">
+      <span aria-hidden className="inline-flex select-none">
         {[...text].map((char, i) => {
           if (!/\d/.test(char)) return <span key={i}>{char}</span>;
           const order = digit++;

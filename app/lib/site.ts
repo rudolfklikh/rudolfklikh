@@ -29,12 +29,12 @@ export const intro = {
   ],
 };
 
-// The numbers worth saying out loud, straight from the CV.
+// The numbers worth saying out loud, straight from the career below.
 export const tripLog: { value: number; suffix: string; label: string }[] = [
-  { value: 7, suffix: "+", label: "years of production code" },
-  { value: 30, suffix: "%", label: "fewer bugs in production once the tests were in place" },
-  { value: 40, suffix: "%", label: "off the build time after we split the Nx libraries" },
-  { value: 2100, suffix: "", label: "people in the hackathon my team won" },
+  { value: 7, suffix: "+", label: "years of front-ends in production" },
+  { value: 4, suffix: "", label: "companies, from a bank to a trading platform" },
+  { value: 30, suffix: "+", label: "engineers I've shipped alongside" },
+  { value: 500, suffix: "", label: "projects in the hackathon we won" },
 ];
 
 export type Camp = {
