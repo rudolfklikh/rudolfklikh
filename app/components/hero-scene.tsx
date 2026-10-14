@@ -7,7 +7,7 @@ const DEPTH = HEIGHT + 400;
 
 // Far to near: a pale range far away, one big massif right of centre, and lower ridges in front, each darker
 // than the one behind and fading into the valley air at its foot. The nearest stands in front of the rock he
-// sits on, so the rock rises out of it.
+// sits on, so the rock rises out of it, and carries the numbers along the foot of the hero.
 const layers = [
   range({
     seed: 4, width: WIDTH, height: DEPTH, base: 330, rise: 260,
@@ -51,7 +51,7 @@ const layers = [
     seed: 61, width: WIDTH, height: DEPTH, base: 610, rise: 150,
     peaks: [
       { at: 0.82, height: 0.85, spread: 0.25, round: 0.3 },
-      { at: 0.15, height: 0.3, spread: 0.25, round: 0.3 },
+      { at: 0.2, height: 0.5, spread: 0.32, round: 0.3 },
     ],
   }),
 ];
@@ -62,9 +62,10 @@ const clouds = [
   { top: "13%", scale: 0.55, duration: 190, delay: -30 },
 ];
 
-// The colour a layer fades to at its foot: the valley air between it and the next ridge. The nearest one has
-// nothing in front of it and stays solid.
-const foot = (i: number) => `color-mix(in srgb, var(--layer-${i + 1}) ${i < 4 ? 50 : 80}%, var(--valley))`;
+// The colour a layer fades to at its foot: the valley air between it and the next ridge, thicker far away, thin
+// close by. The nearest one has nothing in front of it and stays solid.
+const HAZE = [58, 62, 74, 84, 100];
+const foot = (i: number) => `color-mix(in srgb, var(--layer-${i + 1}) ${HAZE[i]}%, var(--valley))`;
 
 function Ridges({ from, to }: { from: number; to: number }) {
   return (

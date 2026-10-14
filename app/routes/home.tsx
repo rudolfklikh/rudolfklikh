@@ -32,6 +32,7 @@ function Hero() {
   return (
     <section className="relative min-h-[max(100svh,40rem)]">
       <HeroScene
+        copy
         title={
           <div>
             <h1 className="display whitespace-nowrap text-[clamp(2.75rem,10vw,8rem)]">Rudolf Klikh</h1>
@@ -49,6 +50,7 @@ function Hero() {
       >
         <HeroClimber className="absolute -bottom-[6%] right-0 w-[56vw] max-w-[21rem] sm:right-[1%] sm:w-[40vw] sm:max-w-[33rem]" />
       </HeroScene>
+      <TripLog />
     </section>
   );
 }
@@ -62,7 +64,7 @@ function SectionHeading({ title, intro }: { title: string; intro?: string }) {
   );
 }
 
-// Right under the hero: who he is, in a few lines, and then the numbers, each big with what it counts beside it.
+// Under the hero: who he is, in a few lines.
 function Intro() {
   return (
     <section aria-label="About me" className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-14">
@@ -72,13 +74,21 @@ function Intro() {
           <p key={paragraph}>{paragraph}</p>
         ))}
       </div>
-      <dl className="mt-12 grid grid-cols-2 gap-x-8 gap-y-6 sm:mt-16 lg:grid-cols-4">
+    </section>
+  );
+}
+
+// The numbers, along the foot of the hero on the nearest ridge: each one big, with what it counts beside it.
+function TripLog() {
+  return (
+    <section aria-label="In numbers" className="trip-log absolute inset-x-0 bottom-0 z-10 mx-auto w-full max-w-6xl px-4 pb-6 sm:px-8 sm:pb-8">
+      <dl className="grid grid-cols-2 gap-x-8 gap-y-5 lg:grid-cols-4">
         {tripLog.map((entry) => (
-          <div key={entry.label} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-            <dd className="display shrink-0 text-[2.75rem] leading-none sm:text-6xl">
+          <div key={entry.label} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+            <dd className="display shrink-0 text-[2.5rem] leading-none sm:text-6xl">
               <CountUp to={entry.value} suffix={entry.suffix} />
             </dd>
-            <dt className="max-w-[11rem] text-sm leading-snug text-muted">{entry.label}</dt>
+            <dt className="max-w-[11rem] text-sm leading-snug opacity-75">{entry.label}</dt>
           </div>
         ))}
       </dl>

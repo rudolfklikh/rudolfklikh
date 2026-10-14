@@ -457,9 +457,11 @@ const seatedHand = (i: number) => (x: number, y: number, z: number, color?: numb
   return main.d;
 };
 
-// The wave, at its height: the upper arm raised well above the shoulder, the forearm up over the head, the palm out.
-export const WAVE_SHOULDER = 2.25;
-export const WAVE_ELBOW = 0.62;
+// The wave, at its height: the upper arm out to the side at shoulder height, the forearm straight up beside the
+// head, clear of it, the palm out. (The head is a Funko's, wider than the shoulders: an arm raised any higher
+// goes into it.)
+export const WAVE_SHOULDER = 1.55;
+export const WAVE_ELBOW = 1.3;
 export const WAVE_HAND = new THREE.Euler(Math.PI / 2, Math.PI, 0, "YXZ");
 
 // Builds the hero figure. `head` is its own group, hinged at the neck, so it can turn; `torso` is everything else.

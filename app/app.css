@@ -31,7 +31,7 @@
   --layer-3: #6687a8;
   --layer-4: #4a6c8c;
   --layer-5: #33536f;
-  --valley: #e4eef6;
+  --valley: #d6e3ef;
   --ridge-1: #b4cbdb;
   --ridge-2: #86a5bd;
   --ridge-3: #557994;
@@ -363,9 +363,11 @@ body {
 }
 
 @media (max-width: 40rem) {
-  .hero-sky-copy { --foot: 37%; }
+  .hero-sky-copy { --foot: 30%; }
 }
-/* Night mist between the sections. By day there is none: the meadow runs to the edge of the hero, and each
+/* The numbers stand on the nearest ridge, which is dark by day and by night. */
+.trip-log { color: #eef4fa; }
+/* Night mist between the sections. By day there is none: the nearest ridge runs to the edge of the hero, and each
    section starts cleanly where the last one ends. */
 .hero-fog,
 .ascent-end { display: none; }

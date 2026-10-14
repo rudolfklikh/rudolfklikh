@@ -191,7 +191,7 @@ export function createHeroFigure(canvas: HTMLCanvasElement): HeroFigure {
     // He follows the pointer sideways and down, but never tips his head back further than he already looks.
     funko.head.rotation.set(-0.3 + Math.max(0, look.y) * 0.2, -0.3 + look.x * 0.45 + Math.sin(clock * 0.5) * 0.05, Math.sin(clock * 0.7) * 0.03);
 
-    // The wave: the left arm goes up above the shoulder, the forearm swings side to side over his head with the palm
+    // The wave: the left arm goes out to the side, the forearm swings side to side beside his head with the palm
     // to the front, and down again.
     if (waving >= 0) {
       waving += dt;
@@ -199,8 +199,8 @@ export function createHeroFigure(canvas: HTMLCanvasElement): HeroFigure {
       // The whole arm sways from the shoulder, the forearm a little more from the elbow, a beat behind it.
       const beat = (waving - 0.3) * 9.5;
       const sway = smooth(0.25, 0.55, waving) * up;
-      left.shoulder.rotation.set(Math.sin(beat - 0.6) * 0.06 * sway, 0, up * WAVE_SHOULDER + Math.sin(beat) * 0.2 * sway);
-      left.elbow.rotation.set(0, 0, up * WAVE_ELBOW + Math.sin(beat - 0.9) * 0.24 * sway);
+      left.shoulder.rotation.set(Math.sin(beat - 0.6) * 0.06 * sway, 0, up * WAVE_SHOULDER + Math.sin(beat) * 0.08 * sway);
+      left.elbow.rotation.set(0, 0, up * WAVE_ELBOW + Math.sin(beat - 0.9) * 0.3 * sway);
       left.hand.quaternion.slerpQuaternions(REST, PALM_OUT, up);
       if (waving >= WAVE) {
         waving = -1;
