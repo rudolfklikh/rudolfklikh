@@ -536,6 +536,7 @@ export async function createAscentScene({ canvas, pins, reducedMotion }: Options
   const WALK = 1.1;
   // How far along the trail he is, in the same units; -1 until the first frame puts him where the page is.
   let walkedNow = -1;
+  let wasAtSummit = false;
   const foot = new THREE.Vector3();
   const footAhead = new THREE.Vector3();
   const footGround = [0, 0];
@@ -609,8 +610,10 @@ export async function createAscentScene({ canvas, pins, reducedMotion }: Options
 
     // Climber. The scroll says where he should be; he gets there on foot, at a walking pace, however fast the page
     // was scrolled, and eases into a stop as he arrives.
-    const wanted = lengthAt(trailAt(progress));
-    if (walkedNow < 0 || reducedMotion) walkedNow = wanted;
+    // Once the page is on the summit's chapter he is up there and sitting at once, not on his way.
+    const atSummit = progress >= (CAMP_AT.length - 1.5) / (CAMP_AT.length - 1);
+    const wanted = atSummit ? lengthAt(1) : lengthAt(trailAt(progress));
+    if (walkedNow < 0 || reducedMotion || (atSummit && !wasAtSummit)) walkedNow = wanted;
     const gap = wanted - walkedNow;
     // Close by he walks; with a whole camp to cover he hurries, and he slows down again as he arrives.
     const pace = Math.min(Math.max(WALK, Math.abs(gap) * 0.9), 7);
@@ -691,6 +694,8 @@ export async function createAscentScene({ canvas, pins, reducedMotion }: Options
     // At the summit he turns to the view and sits down, one leg over the other, arms folded;
     // the moment the page scrolls back he gets up again.
     seated += ((t > 0.992 && !moving ? 1 : 0) - seated) * (1 - Math.exp(-dt * 3.2));
+    if (atSummit && !wasAtSummit) seated = 1;
+    wasAtSummit = atSummit;
     if (seated > 0.002) {
       const down = seated * seated * (3 - 2 * seated);
       const facingCamera = Math.atan2(camera.position.x - here.x, camera.position.z - here.z);

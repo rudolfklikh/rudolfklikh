@@ -32,40 +32,47 @@ type RidgeOptions = {
   snowline?: number;
 };
 
-// A ridge line as mountains really look from afar: sharp summits and rounded valleys (ridged noise), a few big
-// shapes with smaller ones on their flanks, and a fine roughness on top so no edge is ever a straight line.
+// A ridge line built the way real ones look from afar: a few main summits and saddles at uneven spacing and
+// heights, then midpoint displacement between them, each level adding smaller, rougher detail. The result has
+// asymmetric flanks, shoulders and rocky steps, never the smooth curve of a chart.
 export function ridge({ seed, width, height, base, rise, peaks, snowline = 2 }: RidgeOptions): Ridge {
   const random = seeded(seed);
-  // Every octave: a frequency, a phase and a weight. The first sets roughly `peaks` summits across the width.
-  const octaves = [
-    { f: (peaks * Math.PI) / width, p: random() * 10, w: 0.74 },
-    { f: (peaks * 2.1 * Math.PI) / width, p: random() * 10, w: 0.18 },
-    { f: (peaks * 4.7 * Math.PI) / width, p: random() * 10, w: 0.06 },
-    { f: (peaks * 11 * Math.PI) / width, p: random() * 10, w: 0.02 },
-  ];
-  // A slow swell under it all, so some summits stand taller than the rest.
-  const swell = { f: (Math.PI * 1.3) / width, p: random() * 10 };
-  const shape = (x: number) => {
-    let h = 0;
-    // Each octave is part ridged (a crisp summit) and part a plain swell (a rounded shoulder).
-    for (const o of octaves) {
-      const wave = Math.sin(x * o.f + o.p);
-      h += o.w * (0.7 * Math.pow(1 - Math.abs(wave), 1.25) + 0.3 * (1 - wave * wave));
+  // Anchors: summit, saddle, summit... across the width, jittered in place and height.
+  const anchors: [number, number][] = [];
+  const count = peaks * 2;
+  for (let i = 0; i <= count; i++) {
+    const x = (i / count) * width + (i > 0 && i < count ? (random() - 0.5) * (width / count) * 0.7 : 0);
+    const summit = i % 2 === 1;
+    const level = summit ? 0.5 + random() * 0.5 : 0.08 + random() * 0.3;
+    anchors.push([x, base - level * rise]);
+  }
+  // Midpoint displacement: split every segment, nudge the middle up or down, halve the nudge, repeat.
+  let line = anchors;
+  let amplitude = rise * 0.22;
+  for (let level = 0; level < 6; level++) {
+    const next: [number, number][] = [line[0]];
+    for (let k = 1; k < line.length; k++) {
+      const [ax, ay] = line[k - 1];
+      const [bx, by] = line[k];
+      const mx = (ax + bx) / 2 + (random() - 0.5) * (bx - ax) * 0.25;
+      next.push([mx, (ay + by) / 2 + (random() - 0.5) * amplitude], [bx, by]);
     }
-    return h * (0.65 + 0.35 * (0.5 + 0.5 * Math.sin(x * swell.f + swell.p)));
-  };
-
-  const step = 6;
-  const points: [number, number][] = [];
-  for (let x = 0; x <= width + step; x += step) points.push([Math.min(x, width), base - shape(x) * rise]);
+    line = next;
+    amplitude *= 0.52;
+  }
+  const points = line.map(([x, y]) => [x, Math.min(base + rise * 0.1, y)] as [number, number]);
   const round = (n: number) => Math.round(n * 10) / 10;
   const body = `M0,${height} L${points.map(([x, y]) => `${round(x)},${round(y)}`).join(" L")} L${width},${height} Z`;
 
   // Summits: the highest point of every rise, left to right.
   const summits: [number, number][] = [];
-  for (let i = 2; i < points.length - 2; i++) {
+  // Only the main ones: the highest point within half a summit's spacing on either side.
+  const reach = Math.max(2, Math.round(points.length / (peaks * 4)));
+  for (let i = 1; i < points.length - 1; i++) {
     const y = points[i][1];
-    if (y < points[i - 1][1] && y <= points[i + 1][1] && y < points[i - 2][1] && y <= points[i + 2][1]) summits.push(points[i]);
+    let highest = true;
+    for (let k = Math.max(0, i - reach); k <= Math.min(points.length - 1, i + reach) && highest; k++) if (k !== i && points[k][1] <= y) highest = false;
+    if (highest) summits.push(points[i]);
   }
 
   // Snow on the summits high enough for it: it follows the ridge down both flanks and ends in a ragged line.
@@ -85,9 +92,10 @@ export function ridge({ seed, width, height, base, rise, peaks, snowline = 2 }: 
     const lower = ridgeEdge
       .slice()
       .reverse()
-      .map(([x, y], n) => {
-        const jag = (n % 3 === 0 ? 0.55 : 0.85) + random() * 0.35;
-        return [x, Math.max(y + 1.5, sy + depth * jag)] as [number, number];
+      .map(([x, y]) => {
+        // A snowline that wanders: long tongues down the gullies, shorter ones on the ribs.
+        const wander = 0.72 + 0.2 * Math.sin(x * 0.07 + seed) + 0.1 * Math.sin(x * 0.19 + seed * 2);
+        return [x, Math.max(y + 1.5, sy + depth * wander)] as [number, number];
       });
     snow.push(`M${[...ridgeEdge, ...lower].map(([x, y]) => `${round(x)},${round(y)}`).join(" L")} Z`);
   }

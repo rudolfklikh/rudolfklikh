@@ -88,7 +88,7 @@ export const camps: Camp[] = [
   {
     pin: "III",
     label: "Motorola",
-    period: "Aug 2023 to now",
+    period: "Since Aug 2023",
     place: "Motorola Solutions",
     role: "Frontend Developer and Feature Owner",
     note: "I own the core application. The architecture calls are mine to make and to defend, and the software is used by people who cannot afford it to freeze.",

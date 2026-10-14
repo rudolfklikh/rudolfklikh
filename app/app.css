@@ -357,35 +357,37 @@ body {
 .title-rise { animation-delay: 0.35s; }
 .hero-copy > .animate-float-in { animation-delay: 0.7s; }
 
-/* ---------- Hero buttons ---------- */
+/* ---------- Hero buttons ----------
+   Two solid buttons: the main one in the site's orange, the other a light card that lifts off the sky. */
 
 .hero-button {
   display: inline-flex;
-  height: 3rem;
+  height: 3.25rem;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
   border-radius: 999px;
-  padding: 0 1.4rem;
-  font-weight: 700;
-  border: 1.5px solid color-mix(in srgb, var(--text) 28%, transparent);
-  transition: transform 0.3s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease;
+  padding: 0 1.5rem;
+  font-weight: 800;
+  font-size: 1.02rem;
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease, background-color 0.2s ease;
 }
-.hero-button:hover { transform: translateY(-2px); border-color: var(--text); }
+.hero-button:hover { transform: translateY(-2px); }
+.hero-button:active { transform: translateY(0); }
 .hero-button-main {
   position: relative;
   overflow: hidden;
-  padding-right: 0.4rem;
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
-  box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--text) 60%, transparent);
+  padding-right: 0.45rem;
+  background: linear-gradient(180deg, #ff7d4f, #e8532a);
+  color: #fff;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 12px 26px -10px rgb(232 83 42 / 0.75);
 }
+.hero-button-main:hover { box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 16px 32px -10px rgb(232 83 42 / 0.85); }
 /* A slow glint across the main button, now and then. */
 .hero-button-main::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%);
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.3) 50%, transparent 65%);
   translate: -100% 0;
   animation: glint 5s ease-in-out 2s infinite;
 }
@@ -396,14 +398,30 @@ body {
 .hero-button-arrow {
   display: grid;
   place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: 2.4rem;
+  height: 2.4rem;
   border-radius: 999px;
-  background: var(--glow);
-  color: #fff;
+  background: #fff;
+  color: #e8532a;
   transition: transform 0.4s var(--ease-spring);
 }
 .hero-button-main:hover .hero-button-arrow { transform: translateY(3px); }
+.hero-button-alt {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgb(15 30 42 / 0.08), 0 12px 26px -12px rgb(15 30 42 / 0.35);
+}
+.hero-button-alt svg { color: var(--glow); }
+
+/* A technology a camp worked with. */
+.camp-badge {
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+}
 
 /* ---------- Ridges ---------- */
 

@@ -184,11 +184,8 @@ export function Ascent() {
               return (
                 <li key={camp.label} data-active={current} className="camp-card col-start-1 row-start-1">
                   <article className="max-w-xl lg:max-w-md">
-                    <p className="camp-part text-sm text-muted">
-                      {camp.period}
-                      {camp.team && <>, team of {camp.team}</>}
-                    </p>
-                    <h3 className="camp-part display mt-1 text-[2.6rem] sm:text-6xl lg:text-[4.5rem]">{camp.place}</h3>
+                    <p className="camp-part text-sm text-muted">{camp.period}</p>
+                    <h3 className="camp-part display mt-1 whitespace-nowrap text-[clamp(2rem,7vw,3.4rem)]">{camp.place}</h3>
                     <p className="camp-part mt-1 text-lg font-bold sm:text-xl">{camp.role}</p>
                     <p className="camp-part mt-3 text-[15px] leading-relaxed sm:text-lg">{camp.note}</p>
                     {camp.points.length > 0 && (
@@ -201,7 +198,15 @@ export function Ascent() {
                       </ul>
                     )}
                     {camp.flag && <p className="camp-part mt-3 text-[15px] font-bold text-primary">{camp.flag}</p>}
-                    {camp.stack && <p className="camp-part mt-3 hidden text-sm text-muted sm:block">Worked with {camp.stack.join(", ")}.</p>}
+                    {camp.stack && (
+                      <ul className="camp-part mt-4 hidden flex-wrap gap-1.5 sm:flex">
+                        {camp.stack.map((tech) => (
+                          <li key={tech} className="camp-badge">
+                            {tech}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     <div className="camp-part mt-5 flex items-center gap-5 text-sm font-bold">
                       {i > 0 && (
                         <button type="button" tabIndex={current ? 0 : -1} onClick={() => goTo(i - 1)} className="camp-nav text-muted">
