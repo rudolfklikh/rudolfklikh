@@ -12,8 +12,9 @@ import { Header } from "./components/header";
 import { Terminal } from "./components/terminal";
 import { analyticsEnabled, consentScript, GA_ID } from "./lib/analytics";
 
-// Runs before first paint so the prerendered page never flashes the wrong theme.
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}})()`;
+// Runs before first paint so the prerendered page never flashes the wrong theme. Night by default, whatever the
+// system prefers; day only once the visitor has switched to it (the choice is kept in localStorage).
+const themeScript = `(function(){var t="dark";try{if(localStorage.getItem("theme")==="light")t="light"}catch(e){}document.documentElement.dataset.theme=t})()`;
 
 export const links: Route.LinksFunction = () => [{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }];
 
@@ -23,9 +24,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        {/* Browser chrome takes the colour of the top of the sky. */}
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#3f93d2" />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#040914" />
+        {/* Browser chrome takes the colour of the top of the night sky, the theme every visit starts in. */}
+        <meta name="theme-color" content="#040914" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {analyticsEnabled && (
           <>
