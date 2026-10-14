@@ -6,7 +6,7 @@ import { HeroClimber } from "~/components/hero-climber";
 import { HeroScene } from "~/components/hero-scene";
 import { Reveal } from "~/components/reveal";
 import { pageMeta } from "~/lib/meta";
-import { rules, site, tripLog } from "~/lib/site";
+import { intro, rules, site, tripLog } from "~/lib/site";
 
 export function meta({}: Route.MetaArgs) {
   return pageMeta({
@@ -20,6 +20,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Intro />
       <Ascent />
       <Rules />
       <Gear />
@@ -29,9 +30,8 @@ export default function Home() {
 
 function Hero() {
   return (
-    <section className="relative flex min-h-[max(100svh,48rem)] flex-col justify-end">
+    <section className="relative min-h-[max(100svh,40rem)]">
       <HeroScene
-        copy
         title={
           <div>
             <h1 className="display whitespace-nowrap text-[clamp(2.75rem,10vw,8rem)]">Rudolf Klikh</h1>
@@ -49,7 +49,6 @@ function Hero() {
       >
         <HeroClimber className="absolute -bottom-[6%] right-0 w-[56vw] max-w-[21rem] sm:right-[1%] sm:w-[40vw] sm:max-w-[33rem]" />
       </HeroScene>
-      <TripLog />
     </section>
   );
 }
@@ -63,11 +62,17 @@ function SectionHeading({ title, intro }: { title: string; intro?: string }) {
   );
 }
 
-// The numbers, standing in the mist at the foot of the hero: each one big, with what it counts beside it.
-function TripLog() {
+// Right under the hero: who he is, in a few lines, and then the numbers, each big with what it counts beside it.
+function Intro() {
   return (
-    <section aria-label="In numbers" className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-10 sm:px-8 sm:pb-14">
-      <dl className="grid grid-cols-2 gap-x-8 gap-y-6 lg:grid-cols-4">
+    <section aria-label="About me" className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20">
+      <p className="max-w-4xl text-2xl font-medium leading-snug sm:text-[2rem] sm:leading-tight">{intro.lead}</p>
+      <div className="mt-6 grid max-w-5xl gap-x-12 gap-y-4 text-lg leading-relaxed text-muted md:grid-cols-2">
+        {intro.text.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </div>
+      <dl className="mt-12 grid grid-cols-2 gap-x-8 gap-y-6 sm:mt-16 lg:grid-cols-4">
         {tripLog.map((entry) => (
           <div key={entry.label} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
             <dd className="display shrink-0 text-[2.75rem] leading-none sm:text-6xl">

@@ -20,6 +20,15 @@ export const site = {
     "Software engineer with 7+ years on high-traffic web products. Fast front-ends, architecture that holds up, and code the next person can work in.",
 };
 
+// Who he is, in his own words: under the hero, above the numbers.
+export const intro = {
+  lead: "Front-end developer with 6 years of experience, specializing in Angular and modern front-end architectures.",
+  text: [
+    "Contributed to high-traffic, global projects, solving complex challenges, and delivering scalable, high-performance solutions. Skilled in state management, testing, and UI libraries, with hands-on experience in CI/CD pipelines, cloud infrastructures, and DevOps practices to streamline development workflows.",
+    "A proactive team player, taking ownership of key projects and fostering collaboration and knowledge sharing to drive technical excellence.",
+  ],
+};
+
 // The numbers worth saying out loud, straight from the CV.
 export const tripLog: { value: number; suffix: string; label: string }[] = [
   { value: 7, suffix: "+", label: "years of production code" },
@@ -88,7 +97,7 @@ export const camps: Camp[] = [
   {
     pin: "III",
     label: "Motorola",
-    period: "Since Aug 2023",
+    period: "From Aug 2023",
     place: "Motorola Solutions",
     role: "Frontend Developer and Feature Owner",
     note: "I own the core application. The architecture calls are mine to make and to defend, and the software is used by people who cannot afford it to freeze.",
@@ -100,6 +109,15 @@ export const camps: Camp[] = [
     stack: ["Angular", "RxJS", "Signals", "SignalR", "Nx", "Playwright", "Cypress", "Docker"],
     team: 10,
     flag: "Won a company hackathon against nearly 500 projects.",
+  },
+  {
+    pin: "IV",
+    label: "Tradeweb",
+    period: "Now",
+    place: "Tradeweb",
+    role: "Software Engineer",
+    note: "Electronic markets for bonds, rates and derivatives, traded by banks and funds around the world. Prices move several times a second and every screen has to keep up without making anyone wait.",
+    points: [],
   },
   {
     pin: "▲",

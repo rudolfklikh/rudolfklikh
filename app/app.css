@@ -25,6 +25,14 @@
   --fig-a: #ffffff;
   --fig-b: #c3ccd5;
   --sun-halo: rgb(255 214 150 / 0.55);
+  /* The hero's mountains, far to near, and the valley air at their feet. */
+  --layer-1: #a3b4d2;
+  --layer-2: #6b7ba8;
+  --layer-3: #3f6670;
+  --layer-4: #2f5844;
+  --layer-5: #86ad55;
+  --layer-6: #6c9a43;
+  --valley: #dce8f1;
   --ridge-1: #b4cbdb;
   --ridge-2: #86a5bd;
   --ridge-3: #557994;
@@ -64,6 +72,13 @@
   --fig-a: #c9d3de;
   --fig-b: #7d8a99;
   --sun-halo: rgb(160 195 255 / 0.28);
+  --layer-1: #1f3654;
+  --layer-2: #172b45;
+  --layer-3: #10223a;
+  --layer-4: #0c1a2c;
+  --layer-5: #0a1620;
+  --layer-6: #08121b;
+  --valley: #1b3350;
   --ridge-1: #1d3650;
   --ridge-2: #162a40;
   --ridge-3: #101f31;
@@ -339,10 +354,17 @@ body {
 @media (max-width: 40rem) {
   .hero-sky-copy { --foot: 37%; }
 }
-.hero-fog {
+/* Night mist between the sections. By day there is none: the meadow runs to the edge of the hero, and each
+   section starts cleanly where the last one ends. */
+.hero-fog,
+.ascent-top,
+.ascent-end { display: none; }
+[data-theme="dark"] .hero-fog {
+  display: block;
   background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--bg) 55%, transparent) 38%, var(--bg) 72%);
 }
-.ascent-end {
+[data-theme="dark"] .ascent-end {
+  display: block;
   background: linear-gradient(to bottom, transparent, var(--bg) 78%);
 }
 .hero-veil {
@@ -456,11 +478,11 @@ body {
 /* The sky reaches the haze at the horizon of the 3D view: a quarter down while the view is the upper half
    of the stage, nearly half-way once it fills it. */
 .ascent-sky {
-  background: linear-gradient(to bottom, var(--bg) 0%, var(--haze) 30%, var(--haze) 100%);
+  background: linear-gradient(to bottom, var(--sky-top) 0%, var(--haze) 30%, var(--haze) 100%);
 }
 @media (min-width: 64rem) {
   .ascent-sky {
-    background: linear-gradient(to bottom, var(--bg) 0%, var(--haze) 50%, var(--haze) 100%);
+    background: linear-gradient(to bottom, var(--sky-top) 0%, var(--haze) 50%, var(--haze) 100%);
   }
 }
 
@@ -512,7 +534,8 @@ body {
 }
 
 /* The section has no upper edge: the page it follows fades into its sky. */
-.ascent-top {
+[data-theme="dark"] .ascent-top {
+  display: block;
   background: linear-gradient(to bottom, var(--bg) 0%, color-mix(in srgb, var(--bg) 85%, transparent) 25%, color-mix(in srgb, var(--bg) 45%, transparent) 60%, transparent 100%);
 }
 
@@ -775,4 +798,26 @@ body {
   .animate-float-in, .animate-bob, .hero-cloud, .steam path, .title-rise, .hero-title, .flock, .wing, .hero-stars, .meteor, .hero-button-main::after, .flame, .spark, .camp-firelight { animation: none; }
   .hero-veil { display: none; }
   .camp-part { transform: none; }
+}
+
+/* CountUp: each digit a window onto a strip of figures that rolls up to it. */
+.odometer {
+  display: inline-block;
+  height: 1.05em;
+  line-height: 1.05em;
+  overflow: hidden;
+  text-align: center;
+}
+.odometer-strip {
+  display: flex;
+  flex-direction: column;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+/* At night the stage grows out of the page colour, under the mist. */
+[data-theme="dark"] .ascent-sky { background: linear-gradient(to bottom, var(--bg) 0%, var(--haze) 30%, var(--haze) 100%); }
+@media (min-width: 64rem) {
+  [data-theme="dark"] .ascent-sky { background: linear-gradient(to bottom, var(--bg) 0%, var(--haze) 50%, var(--haze) 100%); }
 }

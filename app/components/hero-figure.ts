@@ -121,7 +121,7 @@ export function createHeroFigure(canvas: HTMLCanvasElement): HeroFigure {
     nightTarget = document.documentElement.dataset.theme === "dark" ? 1 : 0;
   });
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  const ROCK_DAY = new THREE.Color("#2c506c");
+  const ROCK_DAY = new THREE.Color("#7b8591");
   const SNOW_DAY = new THREE.Color("#ffffff");
   const SNOW_NIGHT = new THREE.Color("#8fa6bd");
   const rockNow = new THREE.Color();
