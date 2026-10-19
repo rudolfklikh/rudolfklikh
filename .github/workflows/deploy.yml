@@ -1,0 +1,72 @@
+# Build the static site and publish it to S3 behind CloudFront on every push to main.
+# AWS access is a short-lived OIDC session for the role in infra/site.yml; no keys are stored on GitHub.
+# Repository variables it needs (Settings > Secrets and variables > Actions > Variables):
+#   AWS_ROLE_ARN                the GitHubDeployRoleArn stack output
+#   AWS_REGION                  the region the stack lives in (us-east-1)
+#   S3_BUCKET                   the BucketName stack output
+#   CLOUDFRONT_DISTRIBUTION_ID  the DistributionId stack output
+#   SITE_URL                    the address the site is served from (canonical links), the SiteUrl output until
+#                               rudolfklikh.com is set up
+#   GA_ID                       optional Google Analytics 4 measurement ID; analytics stay off without it
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time; a newer push waits rather than racing the older one.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # No `environment:` on purpose: it would change the OIDC subject to repo:…:environment:…,
+    # and the deploy role only trusts repo:oleh-kuznets/rklikh:ref:refs/heads/main.
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_SITE_URL: ${{ vars.SITE_URL }}
+          VITE_GA_ID: ${{ vars.GA_ID }}
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      # Hashed assets never change: cache them forever everywhere.
+      - name: Upload assets
+        run: >
+          aws s3 sync build/client/assets "s3://${{ vars.S3_BUCKET }}/assets" --delete
+          --cache-control "public, max-age=31536000, immutable"
+
+      # Pages and everything else: CloudFront keeps them until the invalidation below, browsers always revalidate.
+      - name: Upload pages
+        run: >
+          aws s3 sync build/client "s3://${{ vars.S3_BUCKET }}" --delete --exclude "assets/*"
+          --cache-control "public, max-age=0, s-maxage=31536000, must-revalidate"
+
+      # One wildcard path per deploy; the first 1,000 paths a month are free.
+      - name: Invalidate CloudFront
+        run: >
+          aws cloudfront create-invalidation --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}"
+          --paths "/*" --query "Invalidation.Id" --output text
