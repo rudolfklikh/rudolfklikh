@@ -55,27 +55,3 @@ Repository variables (Settings > Secrets and variables > Actions > Variables):
 | `CLOUDFRONT_DISTRIBUTION_ID` | `DistributionId` stack output |
 | `SITE_URL` | `https://rudolfklikh.com` |
 | `GA_ID` | optional Google Analytics 4 measurement ID |
-
-### Infrastructure
-
-Create or update the stack (asks you to confirm the account first):
-
-```sh
-AWS_PROFILE=rklikh AWS_REGION=eu-central-1 npm run infra -- --parameter-overrides \
-  DomainName=rudolfklikh.com \
-  CertificateArn=arn:aws:acm:us-east-1:...:certificate/... \
-  GitHubRepo=rudolfklikh/rudolfklikh \
-  GitHubRepoId=rudolfklikh@40037775/rudolfklikh@756335308 \
-  CreateGitHubOidcProvider=false
-```
-
-- The certificate must be issued in **us-east-1** (CloudFront only reads certificates from there).
-- `CreateGitHubOidcProvider=false`: the account already has the `token.actions.githubusercontent.com` provider.
-- DNS is the Route 53 zone of `rudolfklikh.com` in the same account: `A` and `AAAA` ALIAS records at the apex point
-  at the `CloudFrontDomain` stack output.
-
-A manual deploy from this machine still works: `AWS_PROFILE=rklikh AWS_REGION=eu-central-1 npm run deploy`.
-
-What it costs: S3 storage for a few MB is fractions of a cent; CloudFront's always-free tier covers
-1 TB of traffic, 10M requests and 2M function invocations a month; 1,000 invalidation paths a month are free.
-The only fixed cost is the Route 53 hosted zone ($0.50/month).
