@@ -382,7 +382,9 @@ export async function createAscentScene({ canvas, pins, reducedMotion }: Options
   const scene = new THREE.Scene();
   const fog = new THREE.Fog(HAZE_DAY.clone(), 30, 100);
   scene.fog = fog;
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
+  const FOV = 42;
+  const DEG = Math.PI / 180;
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 400);
 
   const disposables: { dispose(): void }[] = [renderer];
   const keep = <T extends { dispose(): void }>(item: T) => {
@@ -566,6 +568,10 @@ export async function createAscentScene({ canvas, pins, reducedMotion }: Options
     height = Math.max(1, Math.round(box.height));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    // A portrait view is narrower than the mountain wants: keep the sideways field of a near-square view and let
+    // the extra height show more sky and forest, instead of blowing the mountain up past the edges.
+    const SQUARE = 0.92;
+    camera.fov = camera.aspect < SQUARE ? (2 * Math.atan((Math.tan((FOV / 2) * DEG) * SQUARE) / camera.aspect)) / DEG : FOV;
     // On wide screens the story sits on the left, so the mountain moves to the right to make room.
     // Narrower ones give the mountain a box of its own above the story; there it only steps down from the heading.
     if (window.innerWidth >= 1024) camera.setViewOffset(width, height, -width * 0.15, 0, width, height);

@@ -541,6 +541,11 @@ body {
   transform: translateX(-50%);
 }
 .pin:hover .pin-body { transform: scale(1.12); }
+/* On a phone the camps stand close together on screen: smaller pins keep them from covering one another. */
+@media (max-width: 40rem) {
+  .pin-body { min-width: 1.55rem; height: 1.55rem; padding: 0 0.35rem; border-width: 1.5px; font-size: 0.6rem; }
+  .pin-body::after { width: 1.5px; height: 10px; }
+}
 .pin[data-active="true"] .pin-body {
   background: var(--glow);
   transform: scale(1.18);
@@ -550,18 +555,22 @@ body {
 /* The section has no upper edge: the page it follows fades into its sky. */
 
 /* On wide screens the mountain fills the stage and mist lies along the left, where the story is.
-   Below that the mountain keeps the upper half to itself and the story stands under it, on the haze. */
+   Below that the mountain takes everything above the story (--story, its height, is set by the component) and
+   runs a little under it, where the haze swallows its lower edge, so there is neither a seam nor an empty band. */
 .ascent-view {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 50%;
+  height: calc(100% - var(--story, 45%) + 2rem);
 }
 .ascent-mist {
   /* Clear at the very top, where the stage grows out of the page colour. */
   mask-image: linear-gradient(to bottom, transparent, #000 18%);
-  background: linear-gradient(to top, var(--haze) 0%, var(--haze) 48%, transparent 60%);
+  background: linear-gradient(to top, var(--haze) 0%, var(--haze) calc(var(--story, 45%) - 0.5rem), transparent calc(var(--story, 45%) + 5rem));
 }
+/* The pins fade out where the mountain runs under the story, so none peeks through the haze beside the text. */
+.ascent-pins { mask-image: linear-gradient(to top, transparent 2rem, #000 5rem); }
 @media (min-width: 64rem) {
+  .ascent-pins { mask-image: none; }
   .ascent-view { height: 100%; }
   .ascent-mist {
     background: linear-gradient(to right, color-mix(in srgb, var(--haze) 96%, transparent) 0%, color-mix(in srgb, var(--haze) 88%, transparent) 38%, transparent 62%);

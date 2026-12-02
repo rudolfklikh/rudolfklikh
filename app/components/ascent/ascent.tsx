@@ -14,6 +14,8 @@ const EXIT = 260;
 export function Ascent() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const storyRef = useRef<HTMLOListElement>(null);
   const pinRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [active, setActive] = useState(0);
   // "loading" until the 3D scene is up; "flat" when WebGL is not available and the cards carry the story alone.
@@ -76,6 +78,15 @@ export function Ascent() {
       else void start();
     }, 1800);
 
+    // Below the wide layout the mountain takes all the height the story leaves it, so the stage needs to know how
+    // tall the story is: as tall as its longest chapter, which only changes with the width and the font.
+    const stage = stageRef.current;
+    const story = storyRef.current;
+    const storySize = new ResizeObserver(() => {
+      if (stage && story) stage.style.setProperty("--story", `${story.offsetHeight}px`);
+    });
+    if (story) storySize.observe(story);
+
     // The scene only renders while the section is on screen.
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -115,6 +126,7 @@ export function Ascent() {
       near.disconnect();
       window.clearTimeout(early);
       observer.disconnect();
+      storySize.disconnect();
       window.removeEventListener(CLIMB_TO, onClimb);
       window.removeEventListener("scroll", measure);
       window.removeEventListener("resize", measure);
@@ -137,7 +149,7 @@ export function Ascent() {
 
   return (
     <section id="ascent" ref={sectionRef} className="relative" style={{ height: `calc(${LAST * 190 + 100}vh + ${EXIT}px)` }}>
-      <div className="ascent-sky sticky top-0 h-dvh overflow-hidden">
+      <div ref={stageRef} className="ascent-sky sticky top-0 h-dvh overflow-hidden">
         <div aria-hidden className="dusk absolute inset-0" />
         <div className="ascent-view">
         <canvas
@@ -147,7 +159,7 @@ export function Ascent() {
         />
 
         {/* Pins over the camps; the scene moves them every frame. */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="ascent-pins pointer-events-none absolute inset-0 overflow-hidden">
           {camps.map((camp, i) => (
             <button
               key={camp.label}
@@ -177,8 +189,9 @@ export function Ascent() {
           </header>
 
           {/* All chapters share one grid cell, so the block is as tall as the longest of them and nothing jumps.
-              On wide screens it stands in the middle of the height, each chapter centred in it. */}
-          <ol className="grid items-end lg:absolute lg:left-8 lg:top-1/2 lg:w-[29rem] lg:-translate-y-1/2 lg:items-center">
+              Below the wide layout each chapter starts right under the mountain; on wide screens the block stands in
+              the middle of the height, each chapter centred in it. */}
+          <ol ref={storyRef} className="grid items-start lg:absolute lg:left-8 lg:top-1/2 lg:w-[29rem] lg:-translate-y-1/2 lg:items-center">
             {camps.map((camp, i) => {
               const current = i === active;
               return (
