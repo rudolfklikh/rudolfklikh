@@ -1,33 +1,54 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: Static site. An existing private S3 bucket served through CloudFront (OAC), deployed by GitHub Actions. Fits in the AWS always-free tier.
-
-# Deploy in the bucket's region (the buckets live in us-east-1):
-#   aws cloudformation deploy --region us-east-1 --stack-name <name> --template-file infra/site.yml \
-#     --capabilities CAPABILITY_NAMED_IAM --parameter-overrides BucketName=<bucket> GitHubRepo=<owner/repo> \
-#     GitHubRepoId=<owner@id/repo@id>
-# The stack outputs are what the deploy workflow needs as repository variables.
+Description: Static personal site. Private S3 bucket served through CloudFront (OAC). Fits in the AWS always-free tier.
 
 Parameters:
-  BucketName:
+  DomainName:
     Type: String
-    Description: The existing S3 bucket the site is uploaded to. Keep it private; CloudFront reads it through OAC.
+    Default: ""
+    Description: Optional custom domain (e.g. rudolfklikh.com). Leave empty to use the *.cloudfront.net URL.
+  CertificateArn:
+    Type: String
+    Default: ""
+    Description: ACM certificate ARN for DomainName. Must be issued in us-east-1. Required when DomainName is set.
+
   GitHubRepo:
     Type: String
-    Description: owner/repo allowed to deploy from GitHub Actions (e.g. oleh-kuznets/rklikh).
+    Default: ""
+    Description: owner/repo allowed to deploy from GitHub Actions (e.g. rudolfklikh/rudolfklikh). Leave empty for no CI role.
   GitHubRepoId:
     Type: String
-    Description: The same repo in GitHub's immutable form, owner@ownerId/repo@repoId, which is what its OIDC tokens now
-      carry in the subject (gh api repos/<owner>/<repo>/actions/oidc/customization/sub shows it).
+    Default: ""
+    Description: Optional. The same repo in GitHub's immutable form, owner@ownerId/repo@repoId, for when its OIDC tokens
+      carry that subject (gh api repos/<owner>/<repo>/actions/oidc/customization/sub shows it). Both forms are trusted.
   GitHubBranch:
     Type: String
     Default: main
     Description: The only branch whose workflow runs may deploy.
-  NotFoundPage:
+  CreateGitHubOidcProvider:
     Type: String
-    Default: /404/index.html
-    Description: The page shown, with status 404, for any path that has no file behind it.
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: Set to false if this AWS account already has the token.actions.githubusercontent.com identity provider.
+
+Conditions:
+  HasDomain: !Not [!Equals [!Ref DomainName, ""]]
+  HasGitHub: !Not [!Equals [!Ref GitHubRepo, ""]]
+  HasGitHubRepoId: !Not [!Equals [!Ref GitHubRepoId, ""]]
+  CreateOidc: !And [!Condition HasGitHub, !Equals [!Ref CreateGitHubOidcProvider, "true"]]
 
 Resources:
+  Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+
   OriginAccessControl:
     Type: AWS::CloudFront::OriginAccessControl
     Properties:
@@ -66,14 +87,18 @@ Resources:
         Comment: !Sub "${AWS::StackName} static site"
         HttpVersion: http2and3
         IPV6Enabled: true
-        DefaultRootObject: index.html
-        # Cheapest edge locations (North America and Europe).
+        # Cheapest edge locations (NA + Europe); plenty for a personal site.
         PriceClass: PriceClass_100
-        ViewerCertificate:
-          CloudFrontDefaultCertificate: true
+        Aliases: !If [HasDomain, [!Ref DomainName], !Ref AWS::NoValue]
+        ViewerCertificate: !If
+          - HasDomain
+          - AcmCertificateArn: !Ref CertificateArn
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          - CloudFrontDefaultCertificate: true
         Origins:
           - Id: s3
-            DomainName: !Sub "${BucketName}.s3.${AWS::Region}.amazonaws.com"
+            DomainName: !GetAtt Bucket.RegionalDomainName
             OriginAccessControlId: !GetAtt OriginAccessControl.Id
             S3OriginConfig:
               OriginAccessIdentity: ""
@@ -91,17 +116,17 @@ Resources:
         CustomErrorResponses:
           - ErrorCode: 403
             ResponseCode: 404
-            ResponsePagePath: !Ref NotFoundPage
+            ResponsePagePath: /404/index.html
             ErrorCachingMinTTL: 60
           - ErrorCode: 404
             ResponseCode: 404
-            ResponsePagePath: !Ref NotFoundPage
+            ResponsePagePath: /404/index.html
             ErrorCachingMinTTL: 60
 
   BucketPolicy:
     Type: AWS::S3::BucketPolicy
     Properties:
-      Bucket: !Ref BucketName
+      Bucket: !Ref Bucket
       PolicyDocument:
         Version: "2012-10-17"
         Statement:
@@ -110,16 +135,23 @@ Resources:
             Principal:
               Service: cloudfront.amazonaws.com
             Action: s3:GetObject
-            Resource: !Sub "arn:aws:s3:::${BucketName}/*"
+            Resource: !Sub "${Bucket.Arn}/*"
             Condition:
               StringEquals:
                 AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
 
-  # GitHub Actions signs in with a short-lived OIDC token instead of stored access keys. The account already has
-  # the token.actions.githubusercontent.com identity provider (made for another site), so it is only referenced.
+  # GitHub Actions signs in with a short-lived OIDC token instead of stored access keys.
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateOidc
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
   # What the deploy workflow may do: write this bucket and invalidate this distribution. Nothing else.
   GitHubDeployRole:
     Type: AWS::IAM::Role
+    Condition: HasGitHub
     Properties:
       Description: !Sub "Deploys ${GitHubRepo} (${GitHubBranch}) to the ${AWS::StackName} site"
       MaxSessionDuration: 3600
@@ -134,8 +166,11 @@ Resources:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
                 token.actions.githubusercontent.com:sub:
-                  - !Sub "repo:${GitHubRepoId}:ref:refs/heads/${GitHubBranch}"
                   - !Sub "repo:${GitHubRepo}:ref:refs/heads/${GitHubBranch}"
+                  - !If
+                    - HasGitHubRepoId
+                    - !Sub "repo:${GitHubRepoId}:ref:refs/heads/${GitHubBranch}"
+                    - !Ref AWS::NoValue
       Policies:
         - PolicyName: deploy-site
           PolicyDocument:
@@ -143,21 +178,25 @@ Resources:
             Statement:
               - Effect: Allow
                 Action: [s3:ListBucket]
-                Resource: !Sub "arn:aws:s3:::${BucketName}"
+                Resource: !GetAtt Bucket.Arn
               - Effect: Allow
                 Action: [s3:PutObject, s3:DeleteObject]
-                Resource: !Sub "arn:aws:s3:::${BucketName}/*"
+                Resource: !Sub "${Bucket.Arn}/*"
               - Effect: Allow
                 Action: [cloudfront:CreateInvalidation]
                 Resource: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
 
 Outputs:
   BucketName:
-    Value: !Ref BucketName
+    Value: !Ref Bucket
   DistributionId:
     Value: !Ref Distribution
   SiteUrl:
-    Value: !Sub "https://${Distribution.DomainName}"
+    Value: !If [HasDomain, !Sub "https://${DomainName}", !Sub "https://${Distribution.DomainName}"]
   GitHubDeployRoleArn:
+    Condition: HasGitHub
     Description: Put this in the AWS_ROLE_ARN repository variable on GitHub.
     Value: !GetAtt GitHubDeployRole.Arn
+  CloudFrontDomain:
+    Description: Point your domain's CNAME (or ALIAS) here.
+    Value: !GetAtt Distribution.DomainName
